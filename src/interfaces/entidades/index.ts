@@ -79,6 +79,7 @@ export * from "./dash-general";
 export * from "./mensajes-bove";
 export * from "./nodo-navegacion";
 export * from "./unifilar";
+export * from "./unifilar-version";
 export * from "./simbolo";
 export * from "./grafico-personalizado";
 export * from "./serie-punto";
