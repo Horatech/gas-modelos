@@ -12,7 +12,7 @@
 import { z } from "zod";
 import type { IScada } from "./scada";
 
-export const OrigenUnifilarSchema = z.enum(["mimic", "v2"]);
+export const OrigenUnifilarSchema = z.enum(["mimic", "v2", "editor"]);
 export type OrigenUnifilar = z.infer<typeof OrigenUnifilarSchema>;
 
 export const UnifilarSchema = z.object({
