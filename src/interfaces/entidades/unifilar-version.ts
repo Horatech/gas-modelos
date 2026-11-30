@@ -21,6 +21,9 @@ export const UnifilarVersionSchema = z.object({
   nota: z.string().optional(),
   /** Presente sólo si la versión fue publicada. */
   fechaPublicacion: z.string().optional(),
+  /** Quién la publicó por última vez (la versión 0 no lo tiene: la publicó el import). */
+  publicadaPor: z.string().optional(),
+  idPublicadaPor: z.string().optional(),
 });
 export type IUnifilarVersion = z.infer<typeof UnifilarVersionSchema>;
 
