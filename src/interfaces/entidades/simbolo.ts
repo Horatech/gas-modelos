@@ -33,6 +33,20 @@ export const TomaSimboloSchema = z.object({
 });
 export type ITomaSimbolo = z.infer<typeof TomaSimboloSchema>;
 
+/**
+ * Dónde termina de verdad el caño que se engancha al símbolo, en la grilla 56×36 sin transformar. `id` nombra el lado
+ * (`izq`, `der`, `arriba`, `abajo`) o la toma, si la hay. Las usa el editor para atar los caños al símbolo.
+ */
+export const EmpalmeSimboloSchema = z.object({
+  id: z.string(),
+  x: z.number(),
+  y: z.number(),
+  /** Con `x2`/`y2` es un tramo de (`x`, `y`) a (`x2`, `y2`): la punta del caño puede caer en cualquier lado. */
+  x2: z.number().optional(),
+  y2: z.number().optional(),
+});
+export type IEmpalmeSimbolo = z.infer<typeof EmpalmeSimboloSchema>;
+
 export const SimboloSchema = z.object({
   _id: z.string().optional(),
   idCliente: z.string(),
@@ -47,6 +61,8 @@ export const SimboloSchema = z.object({
   cuerpo: CajaSimboloSchema,
   /** Las tomas del símbolo; sin ellas, un caño llega al borde del cuerpo. Las usan el conversor y el editor. */
   tomas: z.array(TomaSimboloSchema).optional(),
+  /** Dónde se engancha un caño al símbolo (la punta real del caño, no la toma). Sin empalmes, el símbolo no recibe caños. */
+  empalmes: z.array(EmpalmeSimboloSchema).optional(),
 });
 export type ISimbolo = z.infer<typeof SimboloSchema>;
 
