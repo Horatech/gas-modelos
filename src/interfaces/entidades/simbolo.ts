@@ -41,6 +41,9 @@ export const EmpalmeSimboloSchema = z.object({
   id: z.string(),
   x: z.number(),
   y: z.number(),
+  /** Con `x2`/`y2` es un tramo de (`x`, `y`) a (`x2`, `y2`): la punta del caño puede caer en cualquier lado. */
+  x2: z.number().optional(),
+  y2: z.number().optional(),
 });
 export type IEmpalmeSimbolo = z.infer<typeof EmpalmeSimboloSchema>;
 
