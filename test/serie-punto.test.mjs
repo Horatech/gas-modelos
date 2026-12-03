@@ -19,6 +19,11 @@ test("canales graficables: presión por división y NUC de correctoras, todos en
   }
   assert.equal(m.descriptorDe("reportes/Presion#valores.presion").divisionRequerida, "Presión");
   assert.equal(m.descriptorDe("reportes/Presion#valores.presion").rangoPlausible.min, 0);
+  // El consumo diario de un residencial: delta (se suma), de la división del punto.
+  assert.deepEqual(m.CANALES_GRAFICABLES.Residencial, [m.CANAL_CONSUMO_DIARIO_PUNTO]);
+  const consumo = m.descriptorDe(m.CANAL_CONSUMO_DIARIO_PUNTO);
+  assert.equal(consumo.accumulation, "delta");
+  assert.equal(consumo.divisionRequerida, "Residencial");
 });
 
 test("desfase del corte diario: día gas 10:00 UTC; calendario según el navegador", () => {
