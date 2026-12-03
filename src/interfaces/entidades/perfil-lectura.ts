@@ -661,6 +661,48 @@ export const PERFIL_PRESION: IPerfilLectura = {
   },
 };
 
+/**
+ * Consumo de un punto Residencial por día gas. El SML/WRC reporta el odómetro (`reportes.valores.consumo`, con
+ * `idsAsignados` del punto): el consumo de un día es su última lectura menos la última del día anterior (para el
+ * primero, la última antes del período, o sin ella la primera del día). Es el cálculo de
+ * `GET /reportes/consumo/puntoDeMedicion/:id` de gas-api-cliente, por día. **No es un campo del documento**: el
+ * selector es el nombre del canal y la diferencia la hace gas-datos (`series-punto`). Ya es diario: al agruparlo en
+ * un período más largo los días se suman.
+ */
+export const PERFIL_RESIDENCIAL: IPerfilLectura = {
+  clave: "Residencial",
+  origen: "reportes",
+  discriminante: {},
+  forma: "ancho",
+  descripcion: "Consumo del medidor residencial del punto (SML o WRC)",
+  campos: {
+    consumoDiario: {
+      dominio: "proceso",
+      commodity: "gas",
+      quantityKind: "volumen",
+      accumulation: "delta",
+      unidadCanonica: "m3",
+      flowDirection: "entrante",
+      measuringPeriod: "diario",
+      tou: "na",
+      condicionMedicion: "medida",
+      tipoValor: "numerico",
+      rol: "medida",
+      naturaleza: "calculado",
+      agregableEntreDispositivos: true,
+      rangoPlausible: { min: 0 },
+      emitido: true,
+      origen: "calculado-en-backend",
+      divisionRequerida: "Residencial",
+      estado: "prod",
+      descripcion: "Consumo",
+    },
+  },
+};
+
+/** El consumo diario de un punto Residencial (ver `PERFIL_RESIDENCIAL`). */
+export const CANAL_CONSUMO_DIARIO_PUNTO = canalRef("reportes", PERFIL_RESIDENCIAL.clave, "consumoDiario");
+
 /** Ejes comunes de los canales de clima: modelados por el proveedor en el centroide de la Localidad. */
 const AMBIENTE = {
   dominio: "ambiente",
@@ -872,6 +914,7 @@ export const CATALOGO_CANALES: IPerfilLectura[] = [
   PERFIL_NME,
   PERFIL_SCADA,
   PERFIL_PRESION,
+  PERFIL_RESIDENCIAL,
   PERFIL_CLIMA,
   PERFIL_AMBITO,
   PERFIL_LINEPACK,
@@ -940,6 +983,7 @@ export const CANALES_GRAFICABLES: Partial<Record<Division, string[]>> = {
     canalRef("registros", "NUC", "temperatura"),
     canalRef("registros", "NUC", "caudalPromedio"),
   ],
+  Residencial: [CANAL_CONSUMO_DIARIO_PUNTO],
   "Nodos Virtuales": [
     canalRef("valoresVirtuales", "NodoVirtual", "P_ENTRADA"),
     canalRef("valoresVirtuales", "NodoVirtual", "P_SALIDA"),
