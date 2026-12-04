@@ -19,6 +19,8 @@ export const UsuarioSchema = z.object({
   intervaloConsultaMin: z.number().int().min(1).optional(),
   /** Ve, pausa y cancela las tareas programadas de todos los usuarios de su cliente. */
   verTareasCliente: z.boolean().optional(),
+  /** Edita los unifilares de su cliente (editor de Operación). Hace falta además el módulo `navegacion`. Sin excepción para el administrador global. */
+  editaUnifilares: z.boolean().optional(),
   /** Cuándo vio el recorrido del asistente, por canal. Sin el campo, no lo vio. */
   recorridoAsistente: RecorridoVistoSchema.optional(),
   /** Módulos habilitados para el usuario, además del flag del cliente. */
