@@ -15,5 +15,12 @@ export const ReporteScadaSchema = z.object({
   limiteH: z.number().nullable().optional(),
   limiteLL: z.number().nullable().optional(),
   limiteL: z.number().nullable().optional(),
+  /**
+   * StatusCode OPC-UA crudo del DataValue (Good = 0). Ausente = reporte de antes de guardarla:
+   * calidad desconocida, no Good. Un CV Bad o Uncertain puede venir sin `valorActual`.
+   */
+  calidad: z.number().int().optional(),
+  /** `serverTimestamp` del DataValue (ISO 8601). */
+  tsServidor: z.string().optional(),
 });
 export type IReporteScada = z.infer<typeof ReporteScadaSchema>;
