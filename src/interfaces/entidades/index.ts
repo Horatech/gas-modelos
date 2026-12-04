@@ -24,6 +24,7 @@ export * from "./tramo-red";
 export * from "./tramo-linepack";
 export * from "./umbral-linepack";
 export * from "./valor-virtual";
+export * from "./aquiom";
 export * from "./cuenta-cliente";
 export * from "./dispositivo";
 export * from "./envio-sms";

@@ -194,6 +194,12 @@ export type TipoEntradaDigital = "CONTADOR" | "FLAG" | "ALERTA" | "EN_DESUSO";
 
 ## Cambios recientes
 
+### 2026-12-04 - Espejo de Aquiom (2.57.0)
+
+- `AquiomRespuestaSchema` y `AquiomValorSchema` (`entidades/aquiom.ts`): las respuestas de la API de Aquiom que guarda
+  gas-api-cliente y los valores de cada señal de tramo. `ts` de `aquiomValores` es el comienzo de la hora, como lo
+  rotula Aquiom (no el fin, como `valoresVirtuales`).
+
 ### 2026-12-04 - Editor de unifilares por usuario (2.56.0)
 
 - `UsuarioSchema.editaUnifilares`: el editor de unifilares lo usa quien tenga la bandera (y el módulo `navegacion`),
