@@ -63,18 +63,14 @@ export function natsMsgIdCanalScada(inst: string, arranqueId: string, seq: numbe
 // ── Telemetría ───────────────────────────────────────────────────────────────────────────────
 
 /**
- * Una muestra: el reporte SCADA de un tag, sin `idCliente` (lo da el account). `calidad` y `tsServidor` viajan, pero hasta que se decida guardarlos el consumidor los
- * quita antes de persistir (hoy `reporteOPC` guarda el objeto entero en `valores`).
+ * Una muestra: el reporte SCADA de un tag, sin `idCliente` (lo da el account). Se guarda entera, con `calidad` y
+ * `tsServidor`, en `valores` del reporte.
  *
  * Los cuatro límites de un tag llegan de iFix con el mismo `sourceTimestamp`; una muestra puede
  * llevar varios `limite*` a la vez.
  */
 export const MuestraScadaSchema = ReporteScadaSchema.extend({
   tag: z.string(),
-  /** StatusCode OPC-UA crudo del DataValue. */
-  calidad: z.number().int().optional(),
-  /** `serverTimestamp` del DataValue (ISO 8601). */
-  tsServidor: z.string().optional(),
 });
 export type IMuestraScada = z.infer<typeof MuestraScadaSchema>;
 
