@@ -194,6 +194,13 @@ export type TipoEntradaDigital = "CONTADOR" | "FLAG" | "ALERTA" | "EN_DESUSO";
 
 ## Cambios recientes
 
+### 2026-12-04 - Editor de unifilares por usuario (2.56.0)
+
+- `UsuarioSchema.editaUnifilares`: el editor de unifilares lo usa quien tenga la bandera (y el módulo `navegacion`),
+  sea cual sea su rol; antes, sólo el administrador global. Se prende desde gas-web-admin.
+
+⚠️ gas-datos al subir el pin: `usuarios` necesita el `@Prop` de `editaUnifilares`.
+
 ### 2026-11-24 - Próxima corrida de una tarea `consulta` (2.46.0)
 
 - `proximaEjecucionConsultaTareaAsistente(consulta, despuesDe, anterior?)`: con `cadaMin`, la primera ya y después de a
