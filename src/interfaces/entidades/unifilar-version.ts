@@ -43,6 +43,17 @@ export const PublicarVersionSchema = z.object({
 });
 export type IPublicarVersion = z.infer<typeof PublicarVersionSchema>;
 
+/**
+ * Alta de un unifilar nuevo desde el editor.
+ * Plan: `gas-insideht-doc/docs/superpowers/plans/2026-12-09-editor-unifilares-3.md`.
+ */
+export const NuevoUnifilarSchema = z.object({
+  nombre: z.string().trim().min(1).max(120),
+  svg: z.string().min(1),
+  nota: z.string().optional(),
+});
+export type INuevoUnifilar = z.infer<typeof NuevoUnifilarSchema>;
+
 /** Lo que devuelve el editor al abrir un unifilar. */
 export interface IEditorUnifilar {
   unifilar: IUnifilar;
@@ -61,4 +72,8 @@ export interface IResumenUnifilar {
   /** La versión más nueva no tiene `fechaPublicacion`. */
   borrador: boolean;
   ultimaVersion?: string;
+  /** Nodos de la navegación con `destino.idUnifilar` = este unifilar. */
+  nodos: number;
+  /** `origen !== 'editor'` o alguna versión con `fechaPublicacion`. */
+  publicado: boolean;
 }
