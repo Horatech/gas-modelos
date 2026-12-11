@@ -5,6 +5,7 @@ import { ModeloCorrectoraSchema } from "../entidades/mensajes-nuc/mensajes-nuc";
 // Import directo al archivo HOJA `entidades/estado.ts`, no a `entidades/correctora`
 // ni al barrel: correctora → localidad → ClienteSchema cerraría un ciclo runtime.
 import { EstadoCorrectoraSchema } from "../entidades/estado";
+import { VentanaResumenAnualSchema } from "../entidades/resumen-anual";
 import { ImagenesClienteSchema } from "./cliente.dto";
 import { IntegracionSchema } from "./integraciones";
 import type { Modulo } from "./modulo";
@@ -386,6 +387,8 @@ export const ConfigClienteSchema = z.object({
   apns: z.array(ApnSchema).optional(),
   usaLlm: z.boolean().optional(),
   asistente: AsistenteClienteSchema.optional(),
+  /** Ventana del resumen anual en el asistente (`entidades/resumen-anual.ts`). Ausente = sin resumen. */
+  resumenAnual: VentanaResumenAnualSchema.optional(),
   tokensMensualesDisponibles: z.number().optional(),
   maximoUsuariosUsanLlm: z.number().optional(),
   twilio: ConfigTwilioSchema.optional(),

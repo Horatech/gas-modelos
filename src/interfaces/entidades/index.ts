@@ -93,6 +93,7 @@ export * from "./tarea-asistente";
 export * from "./exportacion-asistente";
 export * from "./informe-campo";
 export * from "./recorrido-asistente";
+export * from "./resumen-anual";
 export * from "./gpio-config-nuc-auditoria";
 export * from "./indicadores-historicos";
 export * from "./gateway-lorawan";
