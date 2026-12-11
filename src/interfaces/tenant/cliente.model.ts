@@ -387,8 +387,11 @@ export const ConfigClienteSchema = z.object({
   apns: z.array(ApnSchema).optional(),
   usaLlm: z.boolean().optional(),
   asistente: AsistenteClienteSchema.optional(),
-  /** Ventana del resumen anual en el asistente (`entidades/resumen-anual.ts`). Ausente = sin resumen. */
-  resumenAnual: VentanaResumenAnualSchema.optional(),
+  /**
+   * Ventana del resumen anual en el asistente (`entidades/resumen-anual.ts`). Ausente o null = sin resumen. null es
+   * como gas-web-admin la borra: el merge de `config` en gas-admin es shallow y una clave ausente conserva la guardada.
+   */
+  resumenAnual: VentanaResumenAnualSchema.nullable().optional(),
   tokensMensualesDisponibles: z.number().optional(),
   maximoUsuariosUsanLlm: z.number().optional(),
   twilio: ConfigTwilioSchema.optional(),

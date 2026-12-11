@@ -24,6 +24,9 @@ test("ventana en la config del cliente", () => {
   assert.deepEqual(r.data.resumenAnual, ventana);
   assert.ok(!m.ConfigClienteSchema.safeParse({ resumenAnual: { ...ventana, desde: "2027-01-01" } }).success);
   assert.ok(m.ConfigClienteSchema.safeParse({}).success);
+  // null: así la borra gas-web-admin (el merge de config es shallow).
+  assert.ok(m.ConfigClienteSchema.safeParse({ resumenAnual: null }).success);
+  assert.equal(m.estadoVentanaResumenAnual(null, ar("2026-12-11", "10:00")), "sin");
 });
 
 test("diaArgentina: corta a la medianoche de Argentina, no de UTC", () => {
