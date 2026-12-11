@@ -194,6 +194,37 @@ export type TipoEntradaDigital = "CONTADOR" | "FLAG" | "ALERTA" | "EN_DESUSO";
 
 ## Cambios recientes
 
+### 2026-12-11 - Resumen anual del usuario en el asistente (2.59.0)
+
+Paso A del plan gas-insideht-doc `docs/superpowers/plans/2026-12-11-resumen-anual-implementacion.md` (diseño:
+`2026-12-11-resumen-anual-usuario.md`). Aditivo: todavía no lo consume nadie.
+
+- `entidades/resumen-anual.ts` (hoja, sólo importa zod: la web lo importa por ruta):
+  - `VentanaResumenAnualSchema` (`anio`, `desde`, `hasta` en días de Argentina, inclusive) y
+    `estadoVentanaResumenAnual(ventana, ahora)` → `sin` | `antes` | `abierta` | `despues`. Abierta: el chat vacío
+    sugiere `preguntaResumenAnual(anio)` («¿Cómo fue mi 2026?»). De `desde` en adelante el resumen sale si se pide.
+  - `diaArgentina(ahora)` y `DiaArgentinaSchema` ('AAAA-MM-DD' que exista). UTC−3 fijo, como las tareas.
+  - `ResumenAnualSchema` (`IResumenAnual`), la respuesta de `GET /asistente/resumen-anual` de gas-api-cliente:
+    `{ disponible: false }` o `variante` (`personal` | `mixta` | `novedades`), `cuentaDesde`, `hasta` y `tarjetas`
+    (`TarjetaResumenAnualSchema`: una sola forma para web, Android e iOS; la portada primero, sin repetir).
+  - `MARCA_ASISTENTE` (`{asistente}`) y `conNombreAsistente(texto, nombre)`: los textos no llevan el nombre del
+    asistente, que es de cada cliente. Uno genérico («Asistente») o vacío se escribe «el asistente»
+    («El asistente» al empezar una oración).
+- `IConfigCliente.resumenAnual`: la ventana por cliente. Ausente = sin resumen.
+- `BloqueResumenAnualSchema` (`tipo: "resumen-anual"`, `anio`) en `BloqueAsistenteSchema` y
+  `TIPOS_BLOQUE_ASISTENTE`. No trae cifras: el front las pide al endpoint.
+- `IConsultaAsistente.mejora` (`MejoraValoracionAsistenteSchema`: `frase`, `fecha` del día en prod, `ref`): la mejora
+  que respondió a un 👎. Va aparte de `valoracion` porque votar de nuevo la reemplaza entera (`$set` en gas-datos).
+  `CreateConsultaAsistenteSchema` la omite.
+
+⚠️ gas-datos al subir el pin: `ConsultaAsistente` implementa `Exactly<IConsultaAsistente>` y necesita
+`@Prop({ type: Object }) mejora`, o no compila. `config` del cliente es `Object`: sin `@Prop()` nuevo.
+⚠️ gas-web-cliente al subir el pin: `TIPOS: Record<TipoBloqueAsistente, string>` (`bloque-marco.component.ts`)
+necesita la etiqueta de `resumen-anual`, o no compila.
+⚠️ gas-web-admin arma `config` desde el form con claves fijas: `resumenAnual` tiene que ser control del form o guardar
+un cliente lo borra.
+⚠️ gas-asistente copia la lista de tipos de bloque (`contexto.mjs`, `TIPOS_BLOQUE`): sumar `resumen-anual`.
+
 ### 2026-12-04 - Espejo de Aquiom (2.57.0)
 
 - `AquiomRespuestaSchema` y `AquiomValorSchema` (`entidades/aquiom.ts`): las respuestas de la API de Aquiom que guarda

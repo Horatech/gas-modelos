@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { BloquesRespuestaSchema } from "./bloque-asistente";
+import { DiaArgentinaSchema } from "./resumen-anual";
 import { CanalAsistenteSchema } from "./tarea-asistente";
 
 export const ResultadoConsultaAsistenteSchema = z.enum(["ok", "error"]);
@@ -65,6 +66,19 @@ export const PedidoValoracionAsistenteSchema = z
   });
 export type IPedidoValoracionAsistente = z.input<typeof PedidoValoracionAsistenteSchema>;
 
+// La mejora que respondió a un 👎: qué puede hacer ahora el asistente, en una frase para el usuario, y el día en que
+// llegó a prod. La carga quien repasa las valoraciones, no el usuario. Va aparte de `valoracion` porque votar de nuevo
+// la reemplaza entera (gas-datos hace `$set` de `valoracion`) y se perdería. La muestra el resumen anual: «Desde el
+// 26-nov, {asistente} busca un equipo por su número de serie».
+export const MAX_FRASE_MEJORA_ASISTENTE = 200;
+export const MejoraValoracionAsistenteSchema = z.object({
+  frase: z.string().trim().min(1).max(MAX_FRASE_MEJORA_ASISTENTE),
+  fecha: DiaArgentinaSchema,
+  // El repaso o el PR de la mejora, para rastrearla.
+  ref: z.string().trim().min(1).optional(),
+});
+export type IMejoraValoracionAsistente = z.infer<typeof MejoraValoracionAsistenteSchema>;
+
 // Quién originó la consulta: el usuario preguntando, o una tarea programada (un aviso o una corrida de `consulta`).
 export const OrigenConsultaAsistenteSchema = z.enum(["usuario", "tarea"]);
 export type OrigenConsultaAsistente = z.infer<typeof OrigenConsultaAsistenteSchema>;
@@ -123,11 +137,18 @@ export const ConsultaAsistenteSchema = z.object({
   error: z.string().optional(),
   // Ausente mientras el usuario no votó la respuesta.
   valoracion: ValoracionAsistenteSchema.optional(),
+  // Ausente mientras el 👎 no tiene una mejora en prod.
+  mejora: MejoraValoracionAsistenteSchema.optional(),
 });
 export type IConsultaAsistente = z.infer<typeof ConsultaAsistenteSchema>;
 
-// La valoración no viaja al registrar la consulta: llega después, por su propio pedido.
-export const CreateConsultaAsistenteSchema = ConsultaAsistenteSchema.omit({ _id: true, fecha: true, valoracion: true });
+// La valoración y la mejora no viajan al registrar la consulta: llegan después, cada una por su lado.
+export const CreateConsultaAsistenteSchema = ConsultaAsistenteSchema.omit({
+  _id: true,
+  fecha: true,
+  valoracion: true,
+  mejora: true,
+});
 export type ICreateConsultaAsistente = z.infer<typeof CreateConsultaAsistenteSchema>;
 
 // Largo del título de una conversación en el listado: la primera pregunta, recortada.

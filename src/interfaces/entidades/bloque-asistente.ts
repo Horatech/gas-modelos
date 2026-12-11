@@ -192,6 +192,16 @@ export const BloqueInformeCampoSchema = BloqueBaseSchema.extend({
 });
 export type IBloqueInformeCampo = z.infer<typeof BloqueInformeCampoSchema>;
 
+/**
+ * El resumen del año del usuario: en el chat, la portada que abre las tarjetas. No trae cifras: el front las pide a
+ * `GET /asistente/resumen-anual` (`IResumenAnual`).
+ */
+export const BloqueResumenAnualSchema = BloqueBaseSchema.extend({
+  tipo: z.literal("resumen-anual"),
+  anio: z.number().int(),
+});
+export type IBloqueResumenAnual = z.infer<typeof BloqueResumenAnualSchema>;
+
 export const BloqueAsistenteSchema = z.discriminatedUnion("tipo", [
   BloqueValorSchema,
   BloqueSerieSchema,
@@ -203,6 +213,7 @@ export const BloqueAsistenteSchema = z.discriminatedUnion("tipo", [
   BloqueAvisoSchema,
   BloqueExportacionSchema,
   BloqueInformeCampoSchema,
+  BloqueResumenAnualSchema,
 ]);
 export type IBloqueAsistente = z.infer<typeof BloqueAsistenteSchema>;
 export type TipoBloqueAsistente = IBloqueAsistente["tipo"];
@@ -218,6 +229,7 @@ export const TIPOS_BLOQUE_ASISTENTE: TipoBloqueAsistente[] = [
   "aviso",
   "exportacion",
   "informe-campo",
+  "resumen-anual",
 ];
 
 /** Marcador con el que el texto de la respuesta ubica un bloque. */
