@@ -194,6 +194,12 @@ export type TipoEntradaDigital = "CONTADOR" | "FLAG" | "ALERTA" | "EN_DESUSO";
 
 ## Cambios recientes
 
+### 2026-12-11 - Ventana del resumen anual: null la borra (2.59.1)
+
+`IConfigCliente.resumenAnual` acepta `null` (= sin resumen, como ausente). gas-admin hace merge shallow de `config`
+(`{ ...guardada, ...body }`): una clave ausente conserva la ventana guardada, así que gas-web-admin manda `null` para
+borrarla. `estadoVentanaResumenAnual(null)` ya daba `sin`.
+
 ### 2026-12-11 - Resumen anual del usuario en el asistente (2.59.0)
 
 Paso A del plan gas-insideht-doc `docs/superpowers/plans/2026-12-11-resumen-anual-implementacion.md` (diseño:
