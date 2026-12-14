@@ -194,6 +194,12 @@ export type TipoEntradaDigital = "CONTADOR" | "FLAG" | "ALERTA" | "EN_DESUSO";
 
 ## Cambios recientes
 
+### 2026-12-14 - El asistente propone el Excel del factor de carga (2.63.0)
+
+P85 etapa E5. `PedidoExportacionSchema` (bloque `exportacion`) suma `factor-carga`: `factorCarga` es el pedido de
+`POST /factor-carga/conjunto` con `desde` y `hasta` obligatorios; el front lo lanza por `POST /exportaciones`.
+`describirExportacion` lo cuenta con su período en días gas.
+
 ### 2026-12-14 - Exportación del factor de carga por conjuntos (2.62.0)
 
 P85 etapa E3. `TipoExportJobSchema` suma `factor-carga` y `CrearExportRequestSchema.factorCarga` lleva el pedido
