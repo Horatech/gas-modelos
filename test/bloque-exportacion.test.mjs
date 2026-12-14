@@ -74,3 +74,17 @@ test("describirExportacion: reportes e indicadores", () => {
     "Indicadores de unidades de negocio (1 punto) · todas las divisiones",
   );
 });
+
+test("bloque exportacion: factor de carga", () => {
+  const fc = (extra) => ({
+    export: "factor-carga",
+    factorCarga: { ambito: { nivel: "CentroOperativo", id: "6".repeat(24) }, desde: "2025-12-01", hasta: "2026-11-30", ...extra },
+  });
+  assert.ok(m.BloqueAsistenteSchema.safeParse(bloque(fc())).success);
+  assert.ok(!m.BloqueAsistenteSchema.safeParse(bloque(fc({ hasta: undefined }))).success);
+  assert.ok(!m.BloqueAsistenteSchema.safeParse(bloque(fc({ idsPuntos: ["a"] }))).success);
+  assert.equal(
+    m.describirExportacion(fc(), { conjunto: "centro operativo Córdoba", cantidadPuntos: 20 }),
+    "Factor de carga del 01/12/2025 al 30/11/2026 (días gas), de 20 puntos: centro operativo Córdoba",
+  );
+});

@@ -3,12 +3,14 @@ import {
   FiltrosExportPuntosMedicionSchema,
   type IFiltrosExportPuntosMedicion,
 } from "../gas/exportacion";
+import { PedidoFactorCargaConjuntoSchema } from "./factor-carga-conjunto";
 
 /**
  * El pedido de una exportación que propone el asistente (herramienta `proponer_exportacion`). Es declarativo: el front
  * lo lanza con los endpoints de siempre recién cuando el usuario toca "Exportar". `registros` = el export de registros
  * de correctoras de la pantalla Exportar; `reportes` = el export por reportes de esa pantalla (Residencial, Presión…);
- * `padron` = el padrón de puntos e `indicadores` = los indicadores de unidades de negocio (los dos por `POST /exportaciones`).
+ * `padron` = el padrón de puntos, `indicadores` = los indicadores de unidades de negocio y `factor-carga` = el factor
+ * de carga de un conjunto (los tres por `POST /exportaciones`).
  */
 
 /** Las divisiones que exporta `POST /reportes/exportar/async` (gas-api-cliente, `prepararFiltroExportacion`). */
@@ -89,13 +91,24 @@ export const PedidoExportacionPadronSchema = z.object({
   preset: z.enum(PRESETS_PADRON),
 });
 
+/** El pedido de `POST /factor-carga/conjunto`, con el período explícito: la tarjeta dice qué días se exportan. */
+export const PedidoExportacionFactorCargaSchema = z.object({
+  export: z.literal("factor-carga"),
+  factorCarga: PedidoFactorCargaConjuntoSchema.refine((p) => !!p.desde && !!p.hasta, {
+    message: "Con desde y hasta",
+  }),
+});
+
 export const PedidoExportacionSchema = z.discriminatedUnion("export", [
   PedidoExportacionRegistrosSchema,
   PedidoExportacionReportesSchema,
   PedidoExportacionPadronSchema,
   PedidoExportacionIndicadoresSchema,
+  PedidoExportacionFactorCargaSchema,
 ]);
 export type IPedidoExportacion = z.infer<typeof PedidoExportacionSchema>;
+
+const diaGasDe = (dia: string) => dia.split("-").reverse().join("/");
 
 // El día gas de un instante: corta a las 07:00 de Argentina (10:00Z), así que el día es el de (t − 10 h) en UTC.
 function diaGas(iso: string): string {
@@ -123,6 +136,13 @@ export function describirExportacion(
     return (
       `${que} ${AGRUPACION[pedido.agrupacionTemporal]}, del ${diaGas(pedido.desde)} al ` +
       `${diaGas(pedido.hasta)} (días gas), de ${puntos}${nombres.conjunto ? `: ${nombres.conjunto}` : ""}`
+    );
+  }
+  if (pedido.export === "factor-carga") {
+    const { desde, hasta } = pedido.factorCarga;
+    return (
+      `Factor de carga del ${diaGasDe(desde ?? "")} al ${diaGasDe(hasta ?? "")} (días gas), de ${puntos}` +
+      `${nombres.conjunto ? `: ${nombres.conjunto}` : ""}`
     );
   }
   if (pedido.export === "indicadores") {
