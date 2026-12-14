@@ -194,6 +194,11 @@ export type TipoEntradaDigital = "CONTADOR" | "FLAG" | "ALERTA" | "EN_DESUSO";
 
 ## Cambios recientes
 
+### 2026-12-14 - Exportación del factor de carga por conjuntos (2.62.0)
+
+P85 etapa E3. `TipoExportJobSchema` suma `factor-carga` y `CrearExportRequestSchema.factorCarga` lleva el pedido
+(`PedidoFactorCargaConjuntoSchema`, el mismo de `POST /factor-carga/conjunto`). Debió entrar en 2.61.0 y quedó afuera.
+
 ### 2026-12-14 - Factor de carga por conjuntos: pedido y respuesta (2.61.0)
 
 P85 etapa E3 (plan gas-insideht-doc `docs/superpowers/plans/2026-12-04-factor-carga-agregado.md` §5). Aditivo.

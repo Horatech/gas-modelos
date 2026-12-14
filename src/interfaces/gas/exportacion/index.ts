@@ -7,6 +7,7 @@
 // El catálogo con sus valores vive en gas-datos.
 
 import { z } from "zod";
+import { PedidoFactorCargaConjuntoSchema } from "../../entidades/factor-carga-conjunto";
 
 // Indicadores de Unidad de Negocio: forma del resultado del cálculo. El catálogo
 // reusa `ICatalogoExport` / `IColumnaExportDescriptor` de este archivo.
@@ -18,6 +19,7 @@ export const TipoExportJobSchema = z.enum([
   "medidor-electrico",
   "puntos-medicion",
   "indicadores",
+  "factor-carga",
 ]);
 export type TipoExportJob = z.infer<typeof TipoExportJobSchema>;
 
@@ -185,6 +187,8 @@ export const CrearExportRequestSchema = z.object({
   // Hojas hijas de las relaciones N-a-N (SCADA, entradas digitales del NUC).
   incluirHojasHijas: z.boolean().optional(),
   filtros: FiltrosExportPuntosMedicionSchema.optional(),
+  // Tipo `factor-carga`: el conjunto y los criterios, como en `POST /factor-carga/conjunto`.
+  factorCarga: PedidoFactorCargaConjuntoSchema.optional(),
 });
 export type ICrearExportRequest = z.infer<typeof CrearExportRequestSchema>;
 
