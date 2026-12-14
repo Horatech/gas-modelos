@@ -44,6 +44,7 @@ export * from "./localidad";
 export * from "./registro-clima";
 export * from "./clima-historico";
 export * from "./resumen-diario-localidad";
+export * from "./consumo-diario-punto";
 export * from "./resumen-operativo-nivel";
 export * from "./log-nuc";
 export * from "./log-lora";
