@@ -158,6 +158,12 @@ export const PuntoMedicionSchema = z.object({
   factorCargaEstado: FactorCargaEstadoSchema.nullable().optional(),
   fechaConsumoMaximo: z.string().nullable().optional(),
   fechaCalculoFactorCarga: z.string().nullable().optional(),
+  // Los términos del FC (m³ y días gas `YYYY-MM-DD`), para explicar el número.
+  consumoMaximo: z.number().nullable().optional(),
+  consumoPromedio: z.number().nullable().optional(),
+  diasComputados: z.number().nullable().optional(),
+  primerDiaFactorCarga: z.string().nullable().optional(),
+  ultimoDiaFactorCarga: z.string().nullable().optional(),
   // Completitud de la serie (SML/WRC). Calculada por gas-cron.
   completitud: CompletitudSchema.nullable().optional(),
   // Tenancy
@@ -274,6 +280,11 @@ export interface IPuntoMedicion {
   factorCargaEstado?: FactorCargaEstado | null;
   fechaConsumoMaximo?: string | null;
   fechaCalculoFactorCarga?: string | null;
+  consumoMaximo?: number | null;
+  consumoPromedio?: number | null;
+  diasComputados?: number | null;
+  primerDiaFactorCarga?: string | null;
+  ultimoDiaFactorCarga?: string | null;
   completitud?: ICompletitud | null;
   idCliente?: string;
   idUnidadNegocio?: string;
