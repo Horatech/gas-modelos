@@ -194,6 +194,27 @@ export type TipoEntradaDigital = "CONTADOR" | "FLAG" | "ALERTA" | "EN_DESUSO";
 
 ## Cambios recientes
 
+### 2026-12-14 - Factor de carga por conjuntos: pedido y respuesta (2.61.0)
+
+P85 etapa E3 (plan gas-insideht-doc `docs/superpowers/plans/2026-12-04-factor-carga-agregado.md` §5). Aditivo.
+
+- `entidades/factor-carga-conjunto.ts` (hoja, sólo importa zod):
+  - `NivelAmbitoFcSchema` (UN, CO, subzona, localidad, grupo, agrupación, sistema, cuenca) y `CAMPO_AMBITO_FC`, el
+    campo del punto de cada nivel (`idsGrupos` e `idsAgrupaciones` son arrays).
+  - `PedidoFactorCargaConjuntoSchema`: el de gas-api-cliente, con un `ambito` o `idsPuntos` (uno de los dos), período
+    en días gas inclusive, `coberturaMinima`, `baseGradosDia` (10–24) y `desglose`.
+    `PedidoFactorCargaConjuntoDatosSchema`: el de gas-datos, con los puntos ya recortados al alcance.
+  - `IFactorCargaConjunto`: FC con pico coincidente, pico, medio por medidor, panel, diversidad, distribución de FC
+    individuales, cobertura estacional, clima (grados-día vs normal y firma térmica), serie diaria, mensual e `hijos`
+    (sin series).
+
+### 2026-12-14 - Términos del FC en el punto y consumo diario por punto (2.60.0)
+
+P85 etapas E1/E2. `IPuntoMedicion` suma `consumoMaximo`, `consumoPromedio`, `diasComputados`,
+`primerDiaFactorCarga` y `ultimoDiaFactorCarga` (los escribe el cron del FC de gas-datos).
+`entidades/consumo-diario-punto.ts`: `IConsumoDiarioPunto`, el documento de `consumodiariopuntos` (un día gas por
+punto Residencial, `consumo` ≥ 0, `completo` = 24 registros o más, `origen` parcial u odómetro).
+
 ### 2026-12-11 - Ventana del resumen anual: null la borra (2.59.1)
 
 `IConfigCliente.resumenAnual` acepta `null` (= sin resumen, como ausente). gas-admin hace merge shallow de `config`
