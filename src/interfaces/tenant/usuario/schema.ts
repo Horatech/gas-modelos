@@ -21,6 +21,8 @@ export const UsuarioSchema = z.object({
   verTareasCliente: z.boolean().optional(),
   /** Edita los unifilares de su cliente (editor de Operación). Hace falta además el módulo `navegacion`. Sin excepción para el administrador global. */
   editaUnifilares: z.boolean().optional(),
+  /** Opera válvulas desde el unifilar (mando de la Valtek: abrir y cerrar de a 10 %). Sin excepción para el administrador global. */
+  operaValvulas: z.boolean().optional(),
   /** Cuándo vio el recorrido del asistente, por canal. Sin el campo, no lo vio. */
   recorridoAsistente: RecorridoVistoSchema.optional(),
   /** Módulos habilitados para el usuario, además del flag del cliente. */
