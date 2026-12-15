@@ -10,7 +10,7 @@ import { ReporteScadaSchema } from "./valores-reporte/scada";
  *
  * Plan: `gas/PLAN-SCADA-POR-TUNEL.md` §2.
  *
- * Archivo hoja: no lo importa ningún otro schema.
+ * Archivo hoja dentro del cluster: lo importa sólo `comando-scada.ts` (auditoría del mando).
  */
 
 // ── Subjects, streams y claves ───────────────────────────────────────────────────────────────
@@ -40,6 +40,11 @@ export function subjectsCanalScada(inst: string) {
     escribir: `scada.v1.cmd.${inst}.escribir`,
     /** Plataforma → VM, petición/respuesta: `ComandoLeerLimites` → `AceptacionComandoScada`. */
     leer: `scada.v1.cmd.${inst}.leer`,
+    /**
+     * Plataforma → VM, petición/respuesta: `ComandoMandoScada` → `AceptacionComandoScada`. Escritura de
+     * un valor de proceso (mando de válvula); comando aparte del de límites.
+     */
+    mando: `scada.v1.cmd.${inst}.mando`,
   };
 }
 
@@ -259,6 +264,35 @@ export const ComandoLeerLimitesSchema = z.object({
 });
 export type IComandoLeerLimites = z.infer<typeof ComandoLeerLimitesSchema>;
 
+/** Quién emitió un mando: va en el comando para el log del adaptador y en la auditoría. */
+export const UsuarioMandoScadaSchema = z.object({
+  id: z.string(),
+  nombre: z.string(),
+});
+export type IUsuarioMandoScada = z.infer<typeof UsuarioMandoScadaSchema>;
+
+/**
+ * Escritura de un valor de proceso en un tag booleano de mando (p. ej. `…_SW_ABRIR` de la válvula
+ * Valtek). Comando aparte del de límites, para que un mando no pueda salir por la reconciliación:
+ * `origen` es siempre `USUARIO`.
+ *
+ * El adaptador lo aplica sólo si el tag está en su lista blanca local (si no, `TAG_NO_HABILITADO`),
+ * escribe con el `DataType` del nodo y, antes de escribir, lee el tag: si ya está en `true` no
+ * escribe (`MANDO_EN_CURSO`). El resultado vuelve por `resultadoComando`.
+ */
+export const ComandoMandoScadaSchema = z.object({
+  comandoId: z.string(),
+  tag: z.string(),
+  valor: z.boolean(),
+  /** ISO 8601. */
+  emitidoTs: z.string(),
+  /** ISO 8601. Pasado este momento el adaptador no lo aplica (`VENCIDO`). */
+  venceTs: z.string(),
+  origen: z.literal("USUARIO"),
+  usuario: UsuarioMandoScadaSchema,
+});
+export type IComandoMandoScada = z.infer<typeof ComandoMandoScadaSchema>;
+
 /** Respuesta inmediata a un comando: confirma la aceptación, no el resultado. */
 export const EstadoAceptacionScadaSchema = z.enum([
   "ENCOLADO",
@@ -268,6 +302,8 @@ export const EstadoAceptacionScadaSchema = z.enum([
   "TAG_NO_VIGENTE",
   /** El tag es booleano: no tiene límites que leer ni escribir. */
   "TAG_BOOLEANO",
+  /** Mando: el tag no está en la lista blanca local de tags de mando del adaptador. */
+  "TAG_NO_HABILITADO",
 ]);
 export type EstadoAceptacionScada = z.infer<typeof EstadoAceptacionScadaSchema>;
 
@@ -280,10 +316,13 @@ export type IAceptacionComandoScada = z.infer<typeof AceptacionComandoScadaSchem
 /** Resultado final de un comando, como evento en stream (`resultadoComando`), por `comandoId`. */
 export const ResultadoComandoScadaSchema = z.object({
   comandoId: z.string(),
-  resultado: z.enum(["APLICADO", "RECHAZO_CONFIGURACION", "ERROR_OPC"]),
+  /**
+   * `MANDO_EN_CURSO`: mando cuyo tag ya estaba en `true` al leerlo antes de escribir; no se escribió.
+   */
+  resultado: z.enum(["APLICADO", "RECHAZO_CONFIGURACION", "ERROR_OPC", "MANDO_EN_CURSO"]),
   /** StatusCode OPC-UA de la operación, si la hubo. */
   statusCode: z.number().int().optional(),
-  /** Valor releído después de escribir. */
+  /** Valor releído después de escribir. En un mando booleano, `1` (`true`) o `0` (`false`). */
   valorLeido: z.number().optional(),
   /** ISO 8601. */
   fecha: z.string(),

@@ -194,6 +194,32 @@ export type TipoEntradaDigital = "CONTADOR" | "FLAG" | "ALERTA" | "EN_DESUSO";
 
 ## Cambios recientes
 
+### 2026-12-15 - Mando de la válvula Valtek: contrato, auditoría y permiso (2.64.0)
+
+GPE-61, etapa 1 (diseño en Multica Docs: «Válvula Valtek: mando desde INSIDEht — diseño»). Primera escritura de un
+valor de proceso en el iFIX; hasta acá el canal sólo escribía límites. Aditivo: todavía no lo consume nadie.
+
+- `canal-scada.ts`:
+  - `subjectsCanalScada(inst).mando` = `scada.v1.cmd.<inst>.mando` (petición/respuesta, fuera de stream).
+  - `ComandoMandoScadaSchema`: `comandoId`, `tag`, `valor: boolean`, `emitidoTs`, `venceTs`, `origen: "USUARIO"`
+    (literal: un mando no sale por la reconciliación) y `usuario` (`UsuarioMandoScadaSchema`: `id`, `nombre`).
+  - `EstadoAceptacionScada` suma `TAG_NO_HABILITADO` (tag fuera de la lista blanca local del adaptador).
+  - `ResultadoComandoScada.resultado` suma `MANDO_EN_CURSO` (el tag ya estaba en `true` al leerlo antes de escribir;
+    no se escribió). En un mando, `valorLeido` es `1`/`0`.
+- `entidades/comando-scada.ts` (hoja; importa sólo `canal-scada.ts`): `IComandoScada`, un documento por comando, es la
+  auditoría del mando. `accion` (`ABRIR_10` | `CERRAR_10`), `aperturaPrevia`/`aperturaEsperada`/`aperturaFinal`,
+  `estado` (`PENDIENTE`, `RECHAZADO`, `ERROR`, `APLICADO`, `CONFIRMADO`, `DESVIO`, `SIN_CONFIRMAR`), aceptación,
+  resultado, `statusCode` y fecha de cada paso. Helpers: `aperturaEsperadaMando(previa, accion)` (± 10 entre 0 y 100)
+  y `comandoScadaAbierto(estado)` (`PENDIENTE` o `APLICADO`: mientras haya uno, la válvula no acepta otro mando).
+- `UsuarioSchema.operaValvulas`: ve y usa los botones de mando. Sin excepción para el administrador global.
+
+⚠️ gas-datos al subir el pin: colección nueva de `IComandoScada` y `@Prop` de `operaValvulas` en `usuarios`.
+⚠️ Quien tenga un `Record<EstadoAceptacionScada, …>` o un `switch` exhaustivo sobre `resultado` tiene que sumar los
+valores nuevos.
+⚠️ Orden de despliegue: gas-api-integraciones antes que gas-opcua-externo. Integraciones parsea la aceptación
+(`comandos.service.ts`) y el resultado (`eventos.service.ts`) con estos schemas, y con el pin viejo rechazaría
+`TAG_NO_HABILITADO` o `MANDO_EN_CURSO`.
+
 ### 2026-12-14 - El asistente propone el Excel del factor de carga (2.63.0)
 
 P85 etapa E5. `PedidoExportacionSchema` (bloque `exportacion`) suma `factor-carga`: `factorCarga` es el pedido de

@@ -25,7 +25,7 @@ function captura(patron, subject) {
 
 test("ningún subject de stream captura petición/respuesta ni el heartbeat", () => {
   const s = m.subjectsCanalScada("r03");
-  const fueraDeStream = [s.tags, s.escribir, s.leer, s.estado];
+  const fueraDeStream = [s.tags, s.escribir, s.leer, s.mando, s.estado];
   const enStream = [s.telemetria, s.rechazo, s.limites, s.resultadoComando];
   for (const patron of m.STREAM_SUBJECTS_CANAL_SCADA) {
     for (const subj of fueraDeStream) {
@@ -217,4 +217,33 @@ test("el parcial emitido valida contra su schema", () => {
   const parcial = { origen: "consumidor", inst: "r03", emitidoTs: new Date().toISOString(), minutos: a.extraer() };
   assert.ok(m_.HuellaParcialScadaSchema.safeParse(parcial).success);
   assert.equal(m_.HuellaParcialScadaSchema.safeParse({ ...parcial, origen: "otro" }).success, false);
+});
+
+const mando = (extra = {}) => ({
+  comandoId: "c1",
+  tag: "AND_ESQ_PT_PM469VALVULAVALTEK_SW_ABRIR",
+  valor: true,
+  emitidoTs: "2026-12-15T12:00:00.000Z",
+  venceTs: "2026-12-15T12:00:30.000Z",
+  origen: "USUARIO",
+  usuario: { id: "u1", nombre: "dberesvil" },
+  ...extra,
+});
+
+test("el mando va por su propio subject, fuera del de límites", () => {
+  const s = m.subjectsCanalScada("r03");
+  assert.equal(s.mando, "scada.v1.cmd.r03.mando");
+  assert.notEqual(s.mando, s.escribir);
+});
+
+test("un mando es booleano, de un usuario y nunca de la reconciliación", () => {
+  assert.equal(m.ComandoMandoScadaSchema.safeParse(mando()).success, true);
+  assert.equal(m.ComandoMandoScadaSchema.safeParse(mando({ valor: 1 })).success, false);
+  assert.equal(m.ComandoMandoScadaSchema.safeParse(mando({ origen: "RECONCILIACION" })).success, false);
+  assert.equal(m.ComandoMandoScadaSchema.safeParse(mando({ usuario: undefined })).success, false);
+});
+
+test("aceptación y resultado conocen los rechazos del mando", () => {
+  assert.ok(m.EstadoAceptacionScadaSchema.options.includes("TAG_NO_HABILITADO"));
+  assert.ok(m.ResultadoComandoScadaSchema.shape.resultado.options.includes("MANDO_EN_CURSO"));
 });
