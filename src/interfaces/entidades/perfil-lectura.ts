@@ -37,8 +37,7 @@
  *
  * ## Alcance de este incremento (slice deliberado)
  *
- * El catálogo de abajo cubre **NUC (correctora) y NME (medidor eléctrico)** y nada
- * más. Son las dos familias que hacen falta para fijar en tests los seis errores
+ * El catálogo empezó con **NUC (correctora) y NME (medidor eléctrico)**. Son las dos familias que hacen falta para fijar en tests los seis errores
  * que este trabajo existe para impedir, y las dos que cubren las dos verticales
  * con productor en producción. El resto de las 15 familias se suma perfil por
  * perfil, sin tocar nada de lo ya publicado.
@@ -396,7 +395,9 @@ const PERFIL_NUC_CORRECTORA: IPerfilLectura = {
  *
  * 42 campos numéricos estructurados como `dirección × banda × magnitud`, con OBIS
  * citado en el schema. Este slice declara los ocho que el firmware conocido
- * reporta.
+ * reporta, más los canales que se grafican (GPE-201): energía en kWh/kvarh,
+ * demanda en kW y la energía importada del mes en curso (el último valor del
+ * punto). Los que no son un campo del registro los calcula gas-datos.
  *
  * Los tres puntos que hacen falta acá y en ningún otro perfil:
  * - `whImportada` y `whExportada` **no son neteables**: mismo todo, distinto
@@ -496,8 +497,54 @@ const PERFIL_NME: IPerfilLectura = {
       origen: "calculado-en-backend",
       divisionRequerida: "Medidores Eléctricos",
       estado: "prod",
+      // Alias en kWh del canal canónico en Wh (factor 1000). Es el que se grafica: la descripción es el nombre de la
+      // serie que ven el portal y el asistente.
       aliasDe: "registromedidorelectricos/NME#whImportada",
-      descripcion: "Alias en kWh del canal canónico en Wh. Factor 1000",
+      descripcion: "Energía activa importada",
+    },
+    kwhExportada: {
+      dominio: "proceso",
+      commodity: "electricidad",
+      quantityKind: "energia",
+      accumulation: "delta",
+      unidadCanonica: "kW.h",
+      flowDirection: "saliente",
+      measuringPeriod: "horario",
+      tou: "total",
+      condicionMedicion: "na",
+      tipoValor: "numerico",
+      rol: "medida",
+      naturaleza: "calculado",
+      agregableEntreDispositivos: false,
+      emitido: true,
+      origen: "calculado-en-backend",
+      divisionRequerida: "Medidores Eléctricos",
+      estado: "prod",
+      // Alias en kWh de `whExportada` (factor 1000), campo del registro.
+      aliasDe: "registromedidorelectricos/NME#whExportada",
+      descripcion: "Energía activa exportada",
+    },
+    kvarhImportada: {
+      dominio: "proceso",
+      commodity: "electricidad",
+      quantityKind: "energia",
+      accumulation: "delta",
+      unidadCanonica: "kvar.h",
+      flowDirection: "entrante",
+      measuringPeriod: "horario",
+      tou: "total",
+      condicionMedicion: "na",
+      tipoValor: "numerico",
+      rol: "medida",
+      naturaleza: "calculado",
+      agregableEntreDispositivos: false,
+      emitido: true,
+      origen: "calculado-en-backend",
+      divisionRequerida: "Medidores Eléctricos",
+      estado: "prod",
+      // Alias en kvarh de `varhImportada` (factor 1000), campo del registro.
+      aliasDe: "registromedidorelectricos/NME#varhImportada",
+      descripcion: "Energía reactiva",
     },
     varhImportada: {
       dominio: "proceso",
@@ -563,6 +610,73 @@ const PERFIL_NME: IPerfilLectura = {
       estado: "prod",
       descripcion:
         "OBIS 2.6.0 — pico de inyección. Con generación distribuida el límite del activo es bidireccional",
+    },
+    demandaMaxImportadaKW: {
+      dominio: "proceso",
+      commodity: "electricidad",
+      quantityKind: "potencia",
+      accumulation: "extremoIntervalo",
+      unidadCanonica: "kW",
+      flowDirection: "entrante",
+      measuringPeriod: "horario",
+      tou: "total",
+      condicionMedicion: "na",
+      tipoValor: "numerico",
+      rol: "medida",
+      naturaleza: "calculado",
+      agregableEntreDispositivos: false,
+      emitido: true,
+      // No es un campo del registro: gas-datos divide `demandaMaxImportadaW` por 1000. La demanda se muestra en kW.
+      origen: "calculado-en-backend",
+      divisionRequerida: "Medidores Eléctricos",
+      estado: "prod",
+      aliasDe: "registromedidorelectricos/NME#demandaMaxImportadaW",
+      descripcion: "Demanda máxima importada",
+    },
+    demandaMaxExportadaKW: {
+      dominio: "proceso",
+      commodity: "electricidad",
+      quantityKind: "potencia",
+      accumulation: "extremoIntervalo",
+      unidadCanonica: "kW",
+      flowDirection: "saliente",
+      measuringPeriod: "horario",
+      tou: "total",
+      condicionMedicion: "na",
+      tipoValor: "numerico",
+      rol: "medida",
+      naturaleza: "calculado",
+      agregableEntreDispositivos: false,
+      emitido: true,
+      // No es un campo del registro: gas-datos divide `demandaMaxExportadaW` por 1000.
+      origen: "calculado-en-backend",
+      divisionRequerida: "Medidores Eléctricos",
+      estado: "prod",
+      aliasDe: "registromedidorelectricos/NME#demandaMaxExportadaW",
+      descripcion: "Demanda máxima exportada",
+    },
+    kwhImportadaMes: {
+      dominio: "proceso",
+      commodity: "electricidad",
+      quantityKind: "energia",
+      // Acumulado que vuelve a cero al empezar cada mes calendario: se agrega con last, nunca sum.
+      accumulation: "cumulative",
+      unidadCanonica: "kW.h",
+      flowDirection: "entrante",
+      measuringPeriod: "mensual",
+      tou: "total",
+      condicionMedicion: "na",
+      tipoValor: "numerico",
+      rol: "medida",
+      naturaleza: "calculado",
+      agregableEntreDispositivos: false,
+      rangoPlausible: { min: 0 },
+      emitido: true,
+      // No es un campo del registro: gas-datos suma la energía importada desde el inicio del mes calendario.
+      origen: "calculado-en-backend",
+      divisionRequerida: "Medidores Eléctricos",
+      estado: "prod",
+      descripcion: "Energía importada del mes",
     },
     whImportadaT1: {
       dominio: "proceso",
@@ -703,6 +817,78 @@ export const PERFIL_RESIDENCIAL: IPerfilLectura = {
 /** El consumo diario de un punto Residencial (ver `PERFIL_RESIDENCIAL`). */
 export const CANAL_CONSUMO_DIARIO_PUNTO = canalRef("reportes", PERFIL_RESIDENCIAL.clave, "consumoDiario");
 
+/**
+ * Consumo de un punto Residencial Agua (ML107A, ML107GH, EUW300, BOVE, MRA, UWM-NB). Los reportes se asignan al
+ * **medidor** de agua, no al punto: gas-datos lee por el medidor asignado al punto en cada momento. **Todo en m³**: el
+ * odómetro puede venir en litros (`unidadFlujoAcumulado`) y gas-datos lo convierte. Ningún selector es un campo del
+ * documento: el campo del odómetro depende del equipo.
+ *
+ * - `consumoDiario`: consumo por **día calendario** (el corte lo manda el navegador en `desfaseMin`), el mismo número
+ *   que la vista "Por día" del detalle del medidor: un parcial que cubre varios días se reparte entre ellos y esos días
+ *   van en `estimados` de la respuesta. Ya es diario: al agruparlo en un período más largo los días se suman; por
+ *   período de facturación, `agrupacion: "periodo-facturacion"` en el pedido.
+ * - `consumoAcumulado`: el odómetro del medidor en m³. Es el último valor del punto (`CANALES_ULTIMO_VALOR`), no se
+ *   grafica.
+ */
+export const PERFIL_RESIDENCIAL_AGUA: IPerfilLectura = {
+  clave: "ResidencialAgua",
+  origen: "reportes",
+  discriminante: {},
+  forma: "ancho",
+  descripcion: "Consumo del medidor de agua asignado al punto",
+  campos: {
+    consumoDiario: {
+      dominio: "proceso",
+      commodity: "agua",
+      quantityKind: "volumen",
+      accumulation: "delta",
+      unidadCanonica: "m3",
+      flowDirection: "entrante",
+      measuringPeriod: "diario",
+      tou: "na",
+      condicionMedicion: "medida",
+      tipoValor: "numerico",
+      rol: "medida",
+      naturaleza: "calculado",
+      agregableEntreDispositivos: true,
+      rangoPlausible: { min: 0 },
+      emitido: true,
+      origen: "calculado-en-backend",
+      divisionRequerida: "Residencial Agua",
+      estado: "prod",
+      descripcion: "Consumo",
+    },
+    consumoAcumulado: {
+      dominio: "proceso",
+      commodity: "agua",
+      quantityKind: "volumen",
+      accumulation: "cumulative",
+      unidadCanonica: "m3",
+      flowDirection: "entrante",
+      measuringPeriod: "na",
+      tou: "na",
+      condicionMedicion: "medida",
+      tipoValor: "numerico",
+      rol: "medida",
+      naturaleza: "medido",
+      agregableEntreDispositivos: false,
+      rangoPlausible: { min: 0 },
+      emitido: true,
+      // Lo mide el equipo; gas-datos sólo lo pasa a m³.
+      origen: "medido-por-equipo",
+      divisionRequerida: "Residencial Agua",
+      estado: "prod",
+      descripcion: "Consumo acumulado",
+    },
+  },
+};
+
+/** El consumo diario de un punto Residencial Agua, en m³ (ver `PERFIL_RESIDENCIAL_AGUA`). */
+export const CANAL_CONSUMO_DIARIO_AGUA = canalRef("reportes", PERFIL_RESIDENCIAL_AGUA.clave, "consumoDiario");
+
+/** El odómetro del medidor de agua del punto, en m³ (ver `PERFIL_RESIDENCIAL_AGUA`). */
+export const CANAL_CONSUMO_ACUMULADO_AGUA = canalRef("reportes", PERFIL_RESIDENCIAL_AGUA.clave, "consumoAcumulado");
+
 /** Ejes comunes de los canales de clima: modelados por el proveedor en el centroide de la Localidad. */
 const AMBIENTE = {
   dominio: "ambiente",
@@ -830,6 +1016,117 @@ export const PERFIL_AMBITO: IPerfilLectura = {
   },
 };
 
+/** Ejes comunes del consumo de un conjunto de agua o electricidad: la suma diaria de los puntos del ámbito. */
+const CONSUMO_AMBITO = {
+  dominio: "proceso",
+  accumulation: "delta",
+  flowDirection: "entrante",
+  measuringPeriod: "diario",
+  tou: "na",
+  condicionMedicion: "medida",
+  tipoValor: "numerico",
+  rol: "medida",
+  naturaleza: "calculado",
+  // Ya es una suma de medidores, y la de un ámbito mayor es la suma de sus Localidades.
+  agregableEntreDispositivos: true,
+  rangoPlausible: { min: 0 },
+  emitido: true,
+  origen: "calculado-en-backend",
+  estado: "prod",
+} as const;
+
+/** Cuántos medidores entraron en la suma de cada día: acompaña al consumo en una tabla, no se grafica. */
+const MEDIDORES_AMBITO = {
+  dominio: "dispositivo",
+  commodity: "na",
+  quantityKind: "conteo",
+  accumulation: "instantaneous",
+  unidadCanonica: "1",
+  flowDirection: "na",
+  measuringPeriod: "diario",
+  tou: "na",
+  condicionMedicion: "na",
+  tipoValor: "numerico",
+  rol: "medida",
+  naturaleza: "calculado",
+  agregableEntreDispositivos: true,
+  rangoPlausible: { min: 0 },
+  emitido: true,
+  origen: "calculado-en-backend",
+  estado: "prod",
+} as const;
+
+/**
+ * Consumo de agua de un conjunto (Localidad, Centro Operativo o Unidad de Negocio): la suma, por día calendario, del
+ * `consumoDiario` de los puntos Residencial Agua del ámbito que el usuario ve, en m³. Mismo cálculo que el de un punto
+ * (`PERFIL_RESIDENCIAL_AGUA`): un día con un parcial repartido va en `estimados`. No sale del resumen diario: lo arma
+ * gas-datos con los reportes. Se pide por `POST /ambitos/series`.
+ */
+export const PERFIL_AMBITO_AGUA: IPerfilLectura = {
+  clave: "AmbitoAgua",
+  origen: "reportes",
+  discriminante: {},
+  forma: "ancho",
+  descripcion: "Consumo de agua de un ámbito, suma de sus puntos",
+  campos: {
+    consumoAgua: {
+      ...CONSUMO_AMBITO,
+      commodity: "agua",
+      quantityKind: "volumen",
+      unidadCanonica: "m3",
+      divisionRequerida: "Residencial Agua",
+      descripcion: "Consumo de agua",
+    },
+    cantidadMedidoresAgua: {
+      ...MEDIDORES_AMBITO,
+      divisionRequerida: "Residencial Agua",
+      descripcion: "Medidores de agua que entraron en el consumo del día",
+    },
+  },
+};
+
+/**
+ * Energía de un conjunto (Localidad, Centro Operativo o Unidad de Negocio): la suma, por día calendario, de la energía
+ * activa de los puntos Medidores Eléctricos del ámbito que el usuario ve, en kWh. La importada y la exportada van por
+ * separado: no se netean. La energía de un hueco se reparte entre los días que cubre y esos días van en `estimados`.
+ * La demanda máxima no está: el pico de un conjunto no es la suma de los picos de sus medidores.
+ */
+export const PERFIL_AMBITO_ELECTRICO: IPerfilLectura = {
+  clave: "AmbitoElectrico",
+  origen: "registromedidorelectricos",
+  discriminante: {},
+  forma: "ancho",
+  descripcion: "Energía de un ámbito, suma de sus medidores eléctricos",
+  campos: {
+    kwhImportada: {
+      ...CONSUMO_AMBITO,
+      commodity: "electricidad",
+      quantityKind: "energia",
+      unidadCanonica: "kW.h",
+      tou: "total",
+      condicionMedicion: "na",
+      divisionRequerida: "Medidores Eléctricos",
+      descripcion: "Energía activa importada",
+    },
+    kwhExportada: {
+      ...CONSUMO_AMBITO,
+      commodity: "electricidad",
+      quantityKind: "energia",
+      unidadCanonica: "kW.h",
+      flowDirection: "saliente",
+      tou: "total",
+      condicionMedicion: "na",
+      divisionRequerida: "Medidores Eléctricos",
+      descripcion: "Energía activa exportada",
+    },
+    cantidadMedidoresElectricos: {
+      ...MEDIDORES_AMBITO,
+      divisionRequerida: "Medidores Eléctricos",
+      descripcion: "Medidores eléctricos que entraron en la energía del día",
+    },
+  },
+};
+
 /** Ejes comunes de las señales de la red de linepack: horarias, calculadas en el backend. */
 const RED_LINEPACK = {
   dominio: "proceso",
@@ -915,8 +1212,11 @@ export const CATALOGO_CANALES: IPerfilLectura[] = [
   PERFIL_SCADA,
   PERFIL_PRESION,
   PERFIL_RESIDENCIAL,
+  PERFIL_RESIDENCIAL_AGUA,
   PERFIL_CLIMA,
   PERFIL_AMBITO,
+  PERFIL_AMBITO_AGUA,
+  PERFIL_AMBITO_ELECTRICO,
   PERFIL_LINEPACK,
   PERFIL_NODO_VIRTUAL,
 ];
@@ -954,13 +1254,57 @@ export const CANAL_MEDIDORES_RESIDENCIALES = canalRef(
   "cantidadMedidoresResidenciales",
 );
 
-/** Canales del resumen diario que se piden por ámbito (`POST /ambitos/series`). */
-export const CANALES_AMBITO: string[] = [CANAL_CONSUMO_RESIDENCIAL, CANAL_MEDIDORES_RESIDENCIALES];
+/** El consumo de agua de un ámbito, en m³ (ver `PERFIL_AMBITO_AGUA`). */
+export const CANAL_CONSUMO_AGUA_AMBITO = canalRef("reportes", PERFIL_AMBITO_AGUA.clave, "consumoAgua");
 
-/** Los que ofrece el gráfico personalizado, en el orden del selector. */
+/** Cuántos medidores de agua entraron en el consumo de cada día del ámbito. */
+export const CANAL_MEDIDORES_AGUA_AMBITO = canalRef("reportes", PERFIL_AMBITO_AGUA.clave, "cantidadMedidoresAgua");
+
+/** La energía activa importada de un ámbito, en kWh (ver `PERFIL_AMBITO_ELECTRICO`). */
+export const CANAL_KWH_IMPORTADA_AMBITO = canalRef("registromedidorelectricos", PERFIL_AMBITO_ELECTRICO.clave, "kwhImportada");
+
+/** La energía activa exportada de un ámbito, en kWh. */
+export const CANAL_KWH_EXPORTADA_AMBITO = canalRef("registromedidorelectricos", PERFIL_AMBITO_ELECTRICO.clave, "kwhExportada");
+
+/** Cuántos medidores eléctricos entraron en la energía de cada día del ámbito. */
+export const CANAL_MEDIDORES_ELECTRICOS_AMBITO = canalRef(
+  "registromedidorelectricos",
+  PERFIL_AMBITO_ELECTRICO.clave,
+  "cantidadMedidoresElectricos",
+);
+
+/**
+ * Canales que se piden por ámbito (`POST /ambitos/series`). Los de gas salen del resumen diario por Localidad; los de
+ * agua y electricidad los arma gas-datos con los reportes y los registros (ver `PERFIL_AMBITO_AGUA` y
+ * `PERFIL_AMBITO_ELECTRICO`).
+ */
+export const CANALES_AMBITO: string[] = [
+  CANAL_CONSUMO_RESIDENCIAL,
+  CANAL_MEDIDORES_RESIDENCIALES,
+  CANAL_CONSUMO_AGUA_AMBITO,
+  CANAL_MEDIDORES_AGUA_AMBITO,
+  CANAL_KWH_IMPORTADA_AMBITO,
+  CANAL_KWH_EXPORTADA_AMBITO,
+  CANAL_MEDIDORES_ELECTRICOS_AMBITO,
+];
+
+/**
+ * Los de gas que ofrece el gráfico personalizado, en el orden del selector. Queda sólo con el consumo residencial para
+ * no ofrecerle agua ni electricidad a un cliente que no las tiene: por división, `CANALES_AMBITO_POR_DIVISION`.
+ */
 export const CANALES_AMBITO_GRAFICABLES: string[] = [CANAL_CONSUMO_RESIDENCIAL];
 
-/** Si el `CanalRef` es del resumen diario (se pide por Localidad, Centro Operativo o Unidad de Negocio). */
+/**
+ * Canales graficables de un ámbito, por la división de los puntos que suma. El árbol los ofrece según las divisiones
+ * que el cliente tiene y el usuario ve. Los medidores no están: acompañan al consumo en una tabla.
+ */
+export const CANALES_AMBITO_POR_DIVISION: Partial<Record<Division, string[]>> = {
+  Residencial: [CANAL_CONSUMO_RESIDENCIAL],
+  "Residencial Agua": [CANAL_CONSUMO_AGUA_AMBITO],
+  "Medidores Eléctricos": [CANAL_KWH_IMPORTADA_AMBITO, CANAL_KWH_EXPORTADA_AMBITO],
+};
+
+/** Si el `CanalRef` se pide por ámbito: Localidad, Centro Operativo o Unidad de Negocio. */
 export function esCanalAmbito(ref: string): boolean {
   return CANALES_AMBITO.includes(ref);
 }
@@ -984,10 +1328,31 @@ export const CANALES_GRAFICABLES: Partial<Record<Division, string[]>> = {
     canalRef("registros", "NUC", "caudalPromedio"),
   ],
   Residencial: [CANAL_CONSUMO_DIARIO_PUNTO],
+  "Residencial Agua": [CANAL_CONSUMO_DIARIO_AGUA],
+  "Medidores Eléctricos": [
+    canalRef("registromedidorelectricos", "NME", "kwhImportada"),
+    canalRef("registromedidorelectricos", "NME", "kwhExportada"),
+    canalRef("registromedidorelectricos", "NME", "kvarhImportada"),
+    canalRef("registromedidorelectricos", "NME", "demandaMaxImportadaKW"),
+    canalRef("registromedidorelectricos", "NME", "demandaMaxExportadaKW"),
+  ],
   "Nodos Virtuales": [
     canalRef("valoresVirtuales", "NodoVirtual", "P_ENTRADA"),
     canalRef("valoresVirtuales", "NodoVirtual", "P_SALIDA"),
   ],
+};
+
+/** La energía importada del mes en curso de un medidor eléctrico, en kWh (último valor del punto). */
+export const CANAL_KWH_IMPORTADA_MES = canalRef("registromedidorelectricos", PERFIL_NME.clave, "kwhImportadaMes");
+
+/**
+ * El último valor de un punto, para las divisiones donde no es el último dato de sus canales graficables: en agua, el
+ * acumulado del medidor en m³; en electricidad, la energía importada del mes en curso. Una división que no está acá
+ * sigue con sus canales graficables (y Residencial de gas, sin último valor: su consumo va por día).
+ */
+export const CANALES_ULTIMO_VALOR: Partial<Record<Division, string[]>> = {
+  "Residencial Agua": [CANAL_CONSUMO_ACUMULADO_AGUA],
+  "Medidores Eléctricos": [CANAL_KWH_IMPORTADA_MES],
 };
 
 /** Descriptor de un `CanalRef`, o `undefined` si el catálogo no lo cubre. */

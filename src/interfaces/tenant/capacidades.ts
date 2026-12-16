@@ -223,8 +223,8 @@ export const CATALOGO_CAPACIDADES: Record<Capacidad, IDefinicionCapacidad> = {
   consumoAgua: { divisiones: ["Residencial Agua"] },
   recambiosAgua: { divisiones: ["Residencial Agua"] },
   cromatografias: { divisiones: ["Correctoras"], commodities: ["gas"] },
-  // Gráficos grafica SCADA, Presión y Correctoras.
-  graficos: { divisiones: [...SCADA, "Presión", "Correctoras"] },
+  // Gráficos grafica SCADA, Presión, Correctoras, Residencial (gas), Residencial Agua y Medidores Eléctricos.
+  graficos: { divisiones: [...SCADA, "Presión", "Correctoras", "Residencial", "Residencial Agua", "Medidores Eléctricos"] },
   // `@Permisos({ roles: ['Administrador'] })`, de cualquier división.
   mantenimientos: { roles: ["Administrador"] },
   navegacion: { modulo: "navegacion" },
