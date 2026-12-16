@@ -61,8 +61,8 @@ test("un permiso sin división vale para las divisiones del cliente, no para tod
   for (const c of ["verCorrectoras", "verPresion", "verResidencial", "verScada", "consumoCorrectoras", "consumoResidencial", "cromatografias", "graficos", "mantenimientos"]) assert.ok(deGas.has(c), c);
   for (const c of ["verResidencialAgua", "consumoAgua", "recambiosAgua", "verMedidoresElectricos"]) assert.ok(!deGas.has(c), c);
   const deAgua = m.capacidadesDe(admin, aysam);
-  for (const c of ["verResidencialAgua", "consumoAgua", "recambiosAgua", "mantenimientos"]) assert.ok(deAgua.has(c), c);
-  for (const c of ["verCorrectoras", "consumoCorrectoras", "cromatografias", "graficos", "verScada"]) assert.ok(!deAgua.has(c), c);
+  for (const c of ["verResidencialAgua", "consumoAgua", "recambiosAgua", "graficos", "mantenimientos"]) assert.ok(deAgua.has(c), c);
+  for (const c of ["verCorrectoras", "consumoCorrectoras", "cromatografias", "verScada"]) assert.ok(!deAgua.has(c), c);
   // Sin cliente, nada por división.
   assert.deepEqual([...m.capacidadesDe(admin, undefined)], ["mantenimientos"]);
   // El cliente populado en el usuario es el default.
@@ -121,4 +121,23 @@ test("Nodos Virtuales: por módulo linepack, no por dispositivo", () => {
   const con = { tiposDispositivo: ["SCADA Mediciones"], config: { modulos: { linepack: { activo: true } } } };
   assert.ok(!m.divisionesDelCliente(sin).includes("Nodos Virtuales"));
   assert.ok(m.divisionesDelCliente(con).includes("Nodos Virtuales"));
+});
+
+test("graficos: también Residencial de gas, Residencial Agua y Medidores Eléctricos (GPE-201)", () => {
+  assert.deepEqual([...m.CATALOGO_CAPACIDADES.graficos.divisiones].sort(), [
+    "Correctoras", "Medidores Eléctricos", "Presión", "Residencial", "Residencial Agua", "SCADA Mediciones", "SCADA Unifilares",
+  ].sort());
+  const soloResidencial = { permisos: [{ nivel: "Localidad", division: "Residencial", rol: "Visualizar" }] };
+  assert.ok(m.tieneCapacidad(soloResidencial, camuzzi, "graficos"));
+  const soloAgua = { permisos: [{ nivel: "Localidad", division: "Residencial Agua", rol: "Visualizar" }] };
+  assert.ok(m.tieneCapacidad(soloAgua, aysam, "graficos"));
+  const electrica = { tiposDispositivo: ["NME"] };
+  const soloElectrico = { permisos: [{ nivel: "Localidad", division: "Medidores Eléctricos", rol: "Usuario" }] };
+  assert.ok(m.tieneCapacidad(soloElectrico, electrica, "graficos"));
+  assert.ok(m.tieneCapacidad(admin, electrica, "graficos"));
+  // Sigue pidiendo que el cliente tenga la división: un permiso de agua en un cliente de gas no grafica.
+  assert.ok(!m.tieneCapacidad(soloAgua, camuzzi, "graficos"));
+  // Estaciones de Bombeo y Dispositivo Externo NUC siguen afuera.
+  const bombeo = { permisos: [{ nivel: "Localidad", division: "Estaciones de Bombeo", rol: "Usuario" }] };
+  assert.ok(!m.tieneCapacidad(bombeo, { tiposDispositivo: ["UC300"] }, "graficos"));
 });

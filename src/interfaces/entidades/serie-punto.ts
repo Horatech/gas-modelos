@@ -4,8 +4,8 @@ import type { ResolucionHistorian } from "./historian";
 import { parseCanalRef } from "./perfil-lectura";
 
 /**
- * Series de puntos que no son SCADA para el gráfico personalizado (P56 § 6): presión de unidades de presión y
- * canales de correctoras. Todo local, sin Historian. La respuesta tiene la forma de la serie SCADA.
+ * Series de puntos que no son SCADA para el gráfico personalizado (P56 § 6): presión de unidades de presión,
+ * canales de correctoras, consumo de residenciales de gas y de agua, y energía y demanda de medidores eléctricos. Todo local, sin Historian. La respuesta tiene la forma de la serie SCADA.
  * Plan: gas-insideht-doc docs/superpowers/plans/2026-10-15-graficos-todos-los-puntos.md
  */
 
@@ -45,6 +45,22 @@ export const ItemSeriePuntoSchema = z.object({
 });
 export type IItemSeriePunto = z.infer<typeof ItemSeriePuntoSchema>;
 
+/**
+ * Cómo se agrupan los días de un canal diario que se suma (`accumulation: "delta"`, `measuringPeriod: "diario"`). Sin
+ * agrupación, un valor por día (o el balde que dé `maxPuntos`). `periodo-facturacion`: un valor por período del ciclo
+ * de facturación de la división del punto (`IConfigCliente.ciclosFacturacion`, `periodosFacturacion`), rotulado con
+ * su inicio; sin ciclo configurado la división no tiene período y el pedido se rechaza. Hoy, Residencial Agua.
+ */
+export const AgrupacionSerieSchema = z.enum(["periodo-facturacion"]);
+export type AgrupacionSerie = z.infer<typeof AgrupacionSerieSchema>;
+
+/**
+ * Los baldes con valor estimado, por el timestamp con que aparecen en `serie.puntos`: el valor sale de repartir un
+ * parcial que cubre varios días (en agua, días sin reporte; en electricidad, la energía del primer registro después de
+ * un hueco). Ausente o vacío: ninguno.
+ */
+export const EstimadosSerieSchema = z.array(z.string());
+
 /** `POST /puntos/series`. */
 export const PedidoSeriesPuntoSchema = z.object({
   items: z.array(ItemSeriePuntoSchema).min(1).max(MAX_ITEMS_SERIES_PUNTO),
@@ -53,11 +69,14 @@ export const PedidoSeriesPuntoSchema = z.object({
   maxPuntos: z.coerce.number().int().positive().max(MAX_PUNTOS_SERIE_SCADA).optional(),
   /** Minutos desde las 00:00 UTC al inicio del día (`desfaseCorteDiario`). Sin él, día gas. */
   desfaseMin: DesfaseMinSchema.optional(),
+  agrupacion: AgrupacionSerieSchema.optional(),
 });
 export type IPedidoSeriesPunto = z.infer<typeof PedidoSeriesPuntoSchema>;
 
 export const SeriesPuntoSchema = z.object({
   /** En el orden de `items`. */
-  series: z.array(z.object({ idPunto: z.string(), canal: z.string(), serie: SerieScadaSchema })),
+  series: z.array(
+    z.object({ idPunto: z.string(), canal: z.string(), serie: SerieScadaSchema, estimados: EstimadosSerieSchema.optional() }),
+  ),
 });
 export type ISeriesPunto = z.infer<typeof SeriesPuntoSchema>;

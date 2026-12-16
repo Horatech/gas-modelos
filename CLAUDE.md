@@ -194,6 +194,47 @@ export type TipoEntradaDigital = "CONTADOR" | "FLAG" | "ALERTA" | "EN_DESUSO";
 
 ## Cambios recientes
 
+### 2026-12-16 - Agua y electricidad graficables; capacidad `graficos` (2.65.0)
+
+GPE-201, etapa 1 de la fase 2 de GPE-196 (matriz en Multica Docs: «Asistente: paridad de agua y electricidad con gas —
+matriz»). Aditivo salvo la capacidad `graficos`, que ahora reciben más usuarios. Lo consumen gas-datos y
+gas-api-cliente (etapa 2), gas-web-cliente, gas-mcp y gas-asistente (etapa 3).
+
+- `PERFIL_RESIDENCIAL_AGUA` (`reportes/ResidencialAgua#…`), leído por el medidor asignado al punto y **todo en m³**:
+  `consumoDiario` (`CANAL_CONSUMO_DIARIO_AGUA`, día calendario, el número de la vista "Por día" del detalle del
+  medidor) y `consumoAcumulado` (`CANAL_CONSUMO_ACUMULADO_AGUA`, el odómetro). Ningún selector es un campo: lo resuelve
+  gas-datos según el equipo.
+- `PERFIL_NME` suma los canales que se grafican, con nombre propio en `descripcion`: `kwhExportada`, `kvarhImportada`
+  (alias de los campos en Wh/varh), `demandaMaxImportadaKW` / `demandaMaxExportadaKW` (la demanda en kW: gas-datos
+  divide el campo en W) y `kwhImportadaMes` (energía importada desde el inicio del mes calendario, `cumulative`). La
+  `descripcion` de `kwhImportada` pasa a «Energía activa importada».
+- `CANALES_GRAFICABLES` suma `Residencial Agua` (consumo diario) y `Medidores Eléctricos` (energía activa importada y
+  exportada en kWh, reactiva en kvarh, demanda máxima importada y exportada en kW). El nombre corto del link a
+  Gráficos (último tramo del selector) no se repite dentro de una división (lo fija el test).
+- `CANALES_ULTIMO_VALOR`: el último valor de un punto donde no es el último dato de sus graficables. Agua: el
+  acumulado en m³. Electricidad: la energía importada del mes en curso. Las divisiones que no están siguen igual.
+- Conjunto (UN, CO, Localidad): `PERFIL_AMBITO_AGUA` (`consumoAgua`, m³; `cantidadMedidoresAgua`) y
+  `PERFIL_AMBITO_ELECTRICO` (`kwhImportada`, `kwhExportada`, kWh; `cantidadMedidoresElectricos`), la suma diaria de
+  los puntos del ámbito. Sin demanda: el pico de un conjunto no es la suma de los picos. Entran en `CANALES_AMBITO`
+  (`POST /ambitos/series`). `CANALES_AMBITO_GRAFICABLES` **no cambia** (sigue sólo gas, que el árbol de Gráficos
+  ofrece a todos); los graficables por división van en `CANALES_AMBITO_POR_DIVISION`.
+- `PedidoSeriesPuntoSchema` y `PedidoSeriesAmbitoSchema` suman `agrupacion` (`AgrupacionSerieSchema`:
+  `periodo-facturacion`, un valor por período del ciclo de facturación de la división). `PedidoSeriesAmbitoSchema`
+  suma `desfaseMin` (corte del día de agua y electricidad; sin él, día gas como hasta ahora).
+- `SeriesPuntoSchema` y `SeriesAmbitoSchema` suman `estimados` por serie (`EstimadosSerieSchema`): los baldes cuyo
+  valor sale de repartir un parcial que cubre varios días (agua sin reporte, hueco del medidor eléctrico), con el mismo
+  timestamp que en `serie.puntos`.
+- Capacidad `graficos`: suma `Residencial`, `Residencial Agua` y `Medidores Eléctricos`.
+
+⚠️ `graficos` cambia al subir el pin, aunque el backend todavía no sirva las series nuevas: gas-mcp registra `grafico`
+e `historico` para usuarios sólo de Residencial, agua o electricidad, y el portal les muestra Gráficos. Subir el pin
+de gas-mcp y gas-web-cliente recién con la etapa 2 desplegada.
+⚠️ gas-datos con el pin nuevo y sin la etapa 2: `serie-ambito` lee los canales de ámbito de agua y electricidad del
+resumen diario por Localidad, donde no existen, y devuelve series vacías. `/series-punto` descarta los eléctricos
+(origen `registromedidorelectricos` sin lector) y busca los de agua como campo de `reportes`, sin resultado.
+⚠️ gas-web-cliente: `arbol.ts` y `bloque-registros.component.ts` traducen unidades UCUM con su tabla; suman `kW`,
+`kW.h` y `kvar.h`. gas-mcp (`UNIDADES_UCUM`), lo mismo.
+
 ### 2026-12-15 - Mando de la válvula Valtek: contrato, auditoría y permiso (2.64.0)
 
 GPE-61, etapa 1 (diseño en Multica Docs: «Válvula Valtek: mando desde INSIDEht — diseño»). Primera escritura de un
