@@ -63,6 +63,8 @@ export const SimboloSchema = z.object({
   tomas: z.array(TomaSimboloSchema).optional(),
   /** Dónde se engancha un caño al símbolo (la punta real del caño, no la toma). Sin empalmes, el símbolo no recibe caños. */
   empalmes: z.array(EmpalmeSimboloSchema).optional(),
+  /** Código del símbolo que lo reemplaza: el editor lo oculta de la paleta, pero los unifilares viejos lo siguen dibujando. */
+  reemplazadoPor: z.string().regex(CODIGO_SIMBOLO).optional(),
 });
 export type ISimbolo = z.infer<typeof SimboloSchema>;
 
