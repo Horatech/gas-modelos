@@ -23,6 +23,8 @@ export const UsuarioSchema = z.object({
   editaUnifilares: z.boolean().optional(),
   /** Opera válvulas desde el unifilar (mando de la Valtek: abrir y cerrar de a 10 %). Sin excepción para el administrador global. */
   operaValvulas: z.boolean().optional(),
+  /** Gestiona alarmas: configura límites, notificaciones y habilita o deshabilita variables SCADA. Se prende sólo desde el admin. Sin excepción para el administrador global. */
+  gestionaAlarmas: z.boolean().optional(),
   /** Cuándo vio el recorrido del asistente, por canal. Sin el campo, no lo vio. */
   recorridoAsistente: RecorridoVistoSchema.optional(),
   /** Módulos habilitados para el usuario, además del flag del cliente. */
