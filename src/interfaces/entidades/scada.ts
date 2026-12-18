@@ -20,6 +20,15 @@ export const TipoScadaSchema = z.enum([
   "Corriente en A",
   "Caudal en m3/h",
   "Potencial en mV",
+  "Fecha y hora",
+  "Volumen en m3",
+  "Estado",
+  "Poder calorífico en kcal/m3",
+  "Composición en %",
+  "Tiempo en s",
+  "Ruido en dB",
+  "Densidad en kg/dm3",
+  "Numérico",
 ]);
 export type TipoScada = z.infer<typeof TipoScadaSchema>;
 
