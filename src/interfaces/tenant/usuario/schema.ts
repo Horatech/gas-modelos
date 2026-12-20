@@ -7,12 +7,25 @@ import { NotificacionesSchema } from "./notificacion";
 import { PermisoSchema } from "./permiso";
 import { TokenPushSchema } from "./token-push";
 
+/** Cómo entra el usuario. Ausente = `password` (usuario y clave). Con `entra`, `gas-auth` rechaza el login con clave. */
+export const MetodoLoginSchema = z.enum(["password", "entra"]);
+export type IMetodoLogin = z.infer<typeof MetodoLoginSchema>;
+
+/** Identidad del usuario en el proveedor externo (Entra ID): `iss` y `sub` del ID token. */
+export const IdentidadExternaSchema = z.object({
+  issuer: z.string(),
+  sub: z.string(),
+});
+export type IIdentidadExterna = z.infer<typeof IdentidadExternaSchema>;
+
 export const UsuarioSchema = z.object({
   _id: z.string().optional(),
   username: z.string().optional(),
   hash: z.string().optional(),
   idCliente: z.string().optional(),
   activo: z.boolean().optional(),
+  metodoLogin: MetodoLoginSchema.optional(),
+  identidadExterna: IdentidadExternaSchema.optional(),
   /** Usa el asistente de ayuda. Hace falta además `config.usaLlm` del cliente. */
   usaLlm: z.boolean().optional(),
   /** Intervalo mínimo de sus tareas `consulta`, en minutos; reemplaza al del cliente (`config.asistente`). */
