@@ -7,12 +7,20 @@ import { NotificacionesSchema } from "./notificacion";
 import { PermisoSchema } from "./permiso";
 import { TokenPushSchema } from "./token-push";
 
+/** Identidad del usuario en el proveedor externo (Entra ID): `tid` (tenant) y `oid` (objeto) del ID token. */
+export const IdentidadExternaSchema = z.object({
+  tid: z.string(),
+  oid: z.string(),
+});
+export type IIdentidadExterna = z.infer<typeof IdentidadExternaSchema>;
+
 export const UsuarioSchema = z.object({
   _id: z.string().optional(),
   username: z.string().optional(),
   hash: z.string().optional(),
   idCliente: z.string().optional(),
   activo: z.boolean().optional(),
+  identidadExterna: IdentidadExternaSchema.optional(),
   /** Usa el asistente de ayuda. Hace falta además `config.usaLlm` del cliente. */
   usaLlm: z.boolean().optional(),
   /** Intervalo mínimo de sus tareas `consulta`, en minutos; reemplaza al del cliente (`config.asistente`). */

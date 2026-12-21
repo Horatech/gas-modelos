@@ -2,6 +2,7 @@ import { z } from "zod";
 import { RecorridoVistoSchema } from "../../entidades/recorrido-asistente";
 import { DatosPersonalesSchema } from "./create";
 import { NotificacionesSchema } from "./notificacion";
+import { IdentidadExternaSchema } from "./schema";
 import { ModulosUsuarioSchema } from "./modulos";
 import { PermisoSchema } from "./permiso";
 import { TokenPushSchema } from "./token-push";
@@ -12,6 +13,7 @@ export const UpdateUsuarioSchema = z.object({
   clave: z.string().optional(),
   hash: z.string().optional(),
   activo: z.boolean().optional(),
+  identidadExterna: IdentidadExternaSchema.optional(),
   tokensPush: z.array(TokenPushSchema).optional(),
   /** Token único legado (web vieja). Se lee siempre junto a `tokensPush`; no se migra. */
   tokenPush: z.string().optional(),
