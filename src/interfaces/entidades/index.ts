@@ -23,6 +23,7 @@ export * from "./nodo-red";
 export * from "./tramo-red";
 export * from "./tramo-linepack";
 export * from "./umbral-linepack";
+export * from "./panel-linepack";
 export * from "./valor-virtual";
 export * from "./aquiom";
 export * from "./cuenta-cliente";
