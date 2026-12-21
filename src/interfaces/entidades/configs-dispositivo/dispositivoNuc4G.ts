@@ -17,7 +17,7 @@ export const DispositivoNuc4GSchema = z.object({
   modoEnv: z.enum(["TEST", "PROD"]).optional(),
   claveMercury: z.string().optional(),
   modoRegistros: z.enum(["REG_TOTALIZADOS", "REG_PARCIALES"]).optional(),
-  iccid: z.number().optional(),
+  iccid: z.string().optional(), // ICCID de la SIM (string, 19-20 díg)
   operadora: z.string().optional(),
   telefono: z.string().optional(),
   nsa: z.number().optional(),

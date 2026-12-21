@@ -30,7 +30,7 @@ export const ConfigDispositivoNUC4GSchema = z.object({
   nsa: z.number().optional(),
   syncHora: z.boolean().optional(),
   firmwareNuc: z.string().optional(),
-  iccid: z.number().optional(),
+  iccid: z.string().optional(), // ICCID de la SIM (string, 19-20 díg; como number pierde precisión)
   apiVersion: z.string().optional(),
   operadora: z.string().optional(),
   voltajeBateria: z.number().optional(),
