@@ -1,15 +1,18 @@
 /**
  * Lo que un administrador configura sobre un tramo de linepack: el sentido de
- * flujo y si es una derivación. El proveedor no publica ninguno de los dos.
+ * flujo, si es una derivación y sus límites de presión. El proveedor no publica
+ * ninguno.
  *
  * Un documento por cliente y `codigo` de tramo. Va **aparte de
  * `TramoLinepack`**, que se pisa en cada importación.
  *
  * Un dato ausente o `null` es "sin configurar": en el sentido rige
- * `origen → destino`; en derivación vale "sin identificar", **nunca "no"**.
+ * `origen → destino`; en derivación vale "sin identificar", **nunca "no"**; sin
+ * límites propios, rigen los de sus nodos (`UmbralLinepack`), como heredados.
  */
 
 import { z } from "zod";
+import { umbralesEnOrden } from "./umbral-linepack";
 
 /** Respecto de `origen → destino` del tramo. */
 export const SentidoTramoLinepackSchema = z.enum(["a-favor", "en-contra"]);
@@ -24,6 +27,32 @@ export type DerivacionTramoLinepack = z.infer<
   typeof DerivacionTramoLinepackSchema
 >;
 
+const minimo = z.number().nonnegative();
+const maximo = minimo.nullable().optional();
+
+/**
+ * El juego de límites de un tramo, sin distinguir extremos: LO y LOLO se
+ * comparan con su linepack; HI y HIHI, con la presión de cualquiera de los dos
+ * extremos. Vale completo: no se mezcla con los límites de los nodos.
+ */
+export const LimitesTramoLinepackSchema = z
+  .object({
+    /** Presión mínima operativa, en `unidad`. */
+    lo: minimo,
+    /** Presión mínima crítica, en `unidad`. */
+    lolo: minimo,
+    /** Presión máxima operativa, en `unidad`. */
+    hi: maximo,
+    /** Presión máxima crítica, en `unidad`. */
+    hihi: maximo,
+    /** `bar` o `kg/cm2`. */
+    unidad: z.string().min(1),
+  })
+  .refine(umbralesEnOrden, {
+    message: "Límites fuera de orden: LOLO ≤ LO < HI ≤ HIHI",
+  });
+export type ILimitesTramoLinepack = z.infer<typeof LimitesTramoLinepackSchema>;
+
 const valores = {
   /** Sin valor, rige `origen → destino`. */
   sentidoConfigurado: SentidoTramoLinepackSchema.nullable().optional(),
@@ -31,6 +60,8 @@ const valores = {
   esDerivacion: DerivacionTramoLinepackSchema.nullable().optional(),
   /** De dónde sale `esDerivacion` (documento y fila, por ejemplo). */
   fuenteDerivacion: z.string().nullable().optional(),
+  /** El juego propio del tramo; sin valor, rigen los de sus nodos. */
+  limites: LimitesTramoLinepackSchema.nullable().optional(),
 };
 
 /** Lo que se carga para un tramo: el body del `PUT`. */
