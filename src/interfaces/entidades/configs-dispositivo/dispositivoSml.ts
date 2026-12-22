@@ -20,6 +20,45 @@ export const TIPOS_ALERTA_IGNORABLES_SML = [
 export const TipoAlertaIgnorableSmlSchema = z.enum(TIPOS_ALERTA_IGNORABLES_SML);
 export type ITipoAlertaIgnorableSml = z.infer<typeof TipoAlertaIgnorableSmlSchema>;
 
+/**
+ * Descarte verificado de una alerta: la unidad de negocio comparó la lectura del
+ * medidor contra el acumulado del equipo y dio por descartada la alerta. Mientras
+ * esté vigente, el tipo se trata como ignorado; vencido, si el equipo sigue
+ * informando la alarma, la alerta se vuelve a abrir.
+ *
+ * A diferencia de `alertasIgnoradas`, vence y lo carga el usuario del portal.
+ */
+export const TIPOS_ALERTA_DESCARTABLES_SML = [
+  "Falla de medición",
+] as const satisfies readonly ITipoAlertaIgnorableSml[];
+export const TipoAlertaDescartableSmlSchema = z.enum(TIPOS_ALERTA_DESCARTABLES_SML);
+export type ITipoAlertaDescartableSml = z.infer<typeof TipoAlertaDescartableSmlSchema>;
+
+export const DIAS_VIGENCIA_DESCARTE_ALERTA = 90;
+
+export const DescarteAlertaSmlSchema = z.object({
+  tipo: TipoAlertaDescartableSmlSchema,
+  fechaDescarte: z.iso.datetime(),
+  /** `fechaDescarte` + `DIAS_VIGENCIA_DESCARTE_ALERTA` días. */
+  fechaVencimiento: z.iso.datetime(),
+  idUsuario: z.string(),
+  /** Lectura del dial del medidor, en m³. */
+  lecturaDial: z.number().nonnegative(),
+  fechaLectura: z.iso.datetime(),
+});
+export type IDescarteAlertaSml = z.infer<typeof DescarteAlertaSmlSchema>;
+
+/** El descarte de `tipo` que sigue vigente en `ahora`, si hay alguno. */
+export function descarteAlertaVigente(
+  descartes: readonly IDescarteAlertaSml[] | undefined,
+  tipo: ITipoAlerta,
+  ahora: Date = new Date()
+): IDescarteAlertaSml | undefined {
+  return descartes?.find(
+    (d) => d.tipo === tipo && Date.parse(d.fechaVencimiento) > ahora.getTime()
+  );
+}
+
 export const DispositivoSmlSchema = z.object({
   // Comunicacion
   serialNumber: z.string().optional(),
@@ -39,6 +78,8 @@ export const DispositivoSmlSchema = z.object({
   // abierta de esos tipos y no abre nuevas; al cambiar la lista, gas-admin cierra en
   // el momento las abiertas y recalcula el punto vía gas-datos. Sólo lo ve el admin.
   alertasIgnoradas: z.array(TipoAlertaIgnorableSmlSchema).optional(),
+
+  descartesAlerta: z.array(DescarteAlertaSmlSchema).optional(),
 
   // Configuracion del SML
   // valveControl?: boolean;
@@ -81,3 +122,14 @@ export const ResultadoAlertasIgnoradasSchema = z.object({
   medidoresActualizados: z.number(),
 });
 export type IResultadoAlertasIgnoradas = z.infer<typeof ResultadoAlertasIgnoradasSchema>;
+
+/**
+ * Descarte verificado de una alerta abierta de un equipo SML / WRC / MRA. El
+ * usuario, la fecha del descarte y el vencimiento los pone el backend.
+ */
+export const DescartarAlertaSchema = z.object({
+  idAlerta: z.string().min(1),
+  lecturaDial: DescarteAlertaSmlSchema.shape.lecturaDial,
+  fechaLectura: DescarteAlertaSmlSchema.shape.fechaLectura,
+});
+export type IDescartarAlerta = z.infer<typeof DescartarAlertaSchema>;
