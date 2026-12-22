@@ -1,14 +1,18 @@
 /**
  * Lo que un administrador configura sobre un tramo de linepack: el sentido de
- * flujo, si es una derivación y sus límites de presión. El proveedor no publica
- * ninguno.
+ * flujo, si es una derivación y sus límites de presión. El proveedor (7P) no
+ * publica el sentido ni los límites; la derivación sale del `cano` de su
+ * segmentación y acá se puede corregir.
  *
  * Un documento por cliente y `codigo` de tramo. Va **aparte de
  * `TramoLinepack`**, que se pisa en cada importación.
  *
  * Un dato ausente o `null` es "sin configurar": en el sentido rige
- * `origen → destino`; en derivación vale "sin identificar", **nunca "no"**; sin
- * límites propios, rigen los de sus nodos (`UmbralLinepack`), como heredados.
+ * `origen → destino`; en derivación rige 7P (`cano` que empieza con `TGS-` es
+ * troncal; cualquier otro, derivación); sin límites propios, rigen los de sus
+ * nodos (`UmbralLinepack`), como heredados. Una derivación cargada manda sobre
+ * 7P, incluido `sin-identificar`. Sin `cano` ni valor cargado queda "sin
+ * identificar", **nunca "no"**.
  */
 
 import { z } from "zod";
@@ -56,7 +60,10 @@ export type ILimitesTramoLinepack = z.infer<typeof LimitesTramoLinepackSchema>;
 const valores = {
   /** Sin valor, rige `origen → destino`. */
   sentidoConfigurado: SentidoTramoLinepackSchema.nullable().optional(),
-  /** Sin valor, "sin identificar". */
+  /**
+   * Sin valor o `null`, rige 7P (`cano` `TGS-`: "no"; otro: "si"). Con valor,
+   * manda ese, incluido `sin-identificar`.
+   */
   esDerivacion: DerivacionTramoLinepackSchema.nullable().optional(),
   /** De dónde sale `esDerivacion` (documento y fila, por ejemplo). */
   fuenteDerivacion: z.string().nullable().optional(),
