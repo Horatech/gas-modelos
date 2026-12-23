@@ -11,7 +11,7 @@
  * `origen → destino`; en derivación rige 7P (`cano` que empieza con `TGS-` es
  * troncal; cualquier otro, derivación); sin límites propios, rigen los de sus
  * nodos (`UmbralLinepack`), como heredados; en alertas, la inversión queda
- * activa, a los 5 minutos. Una derivación cargada manda sobre
+ * activa, a los 15 minutos. Una derivación cargada manda sobre
  * 7P, incluido `sin-identificar`. Sin `cano` ni valor cargado queda "sin
  * identificar", **nunca "no"**.
  */
@@ -70,7 +70,7 @@ export type IAlertaInversionTramoLinepack = z.infer<
 
 /** Lo que rige en un tramo sin `alertas.inversion` cargada. */
 export const ALERTA_INVERSION_LINEPACK_DEFECTO: Readonly<IAlertaInversionTramoLinepack> =
-  Object.freeze({ activa: true, duracionMin: 5 });
+  Object.freeze({ activa: true, duracionMin: 15 });
 
 export const AlertasTramoLinepackSchema = z.object({
   inversion: AlertaInversionTramoLinepackSchema.nullable().optional(),

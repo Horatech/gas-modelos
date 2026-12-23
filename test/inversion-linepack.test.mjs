@@ -6,16 +6,16 @@ const m = require("../dist/index.js");
 
 const tramo = { idCliente: "c", codigo: "088-001-A" };
 
-test("alertas del tramo: opcional, sin completar, y defecto activa a los 5 minutos", () => {
+test("alertas del tramo: opcional, sin completar, y defecto activa a los 15 minutos", () => {
   assert.deepEqual(m.ConfigTramoLinepackSchema.parse(tramo), tramo);
-  assert.deepEqual({ ...m.ALERTA_INVERSION_LINEPACK_DEFECTO }, { activa: true, duracionMin: 5 });
+  assert.deepEqual({ ...m.ALERTA_INVERSION_LINEPACK_DEFECTO }, { activa: true, duracionMin: 15 });
   const parse = (alertas) => m.ValoresConfigTramoLinepackSchema.safeParse({ alertas });
   for (const v of [null, {}, { inversion: null }, { inversion: { activa: false, duracionMin: 10 } }]) {
     assert.deepEqual(parse(v).data.alertas, v);
   }
   for (const inversion of [
     { activa: true },
-    { duracionMin: 5 },
+    { duracionMin: 15 },
     { activa: true, duracionMin: 0 },
     { activa: true, duracionMin: 2.5 },
   ]) {
