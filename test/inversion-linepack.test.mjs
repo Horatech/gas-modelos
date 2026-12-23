@@ -32,7 +32,7 @@ test("destinatarios: una lista por cliente", () => {
 });
 
 test("estado: distingue el invertido al activar y guarda el cambio en curso", () => {
-  const base = { ...tramo, desde: "2026-12-23T12:00:00Z" };
+  const base = { ...tramo, sentidoConfigurado: "a-favor", desde: "2026-12-23T12:00:00Z" };
   for (const situacion of ["sin-invertir", "invertido", "invertido-al-activar"]) {
     assert.ok(m.EstadoInversionLinepackSchema.safeParse({ ...base, situacion }).success);
   }

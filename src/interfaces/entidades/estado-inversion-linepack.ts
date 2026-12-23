@@ -8,6 +8,7 @@
  */
 
 import { z } from "zod";
+import { SentidoTramoLinepackSchema } from "./config-tramo-linepack";
 
 /**
  * La situación confirmada:
@@ -34,6 +35,11 @@ export const EstadoInversionLinepackSchema = z.object({
   /** `codigo` del `TramoLinepack`: la clave con `idCliente`. */
   codigo: z.string().min(1),
   situacion: SituacionInversionLinepackSchema,
+  /**
+   * El configurado con el que se evaluó. Si cambió, el estado no vale: el
+   * detector vuelve a empezar sin avisar.
+   */
+  sentidoConfigurado: SentidoTramoLinepackSchema,
   /** Desde cuándo está en esa situación (ISO). */
   desde: z.string(),
   /**
@@ -43,6 +49,10 @@ export const EstadoInversionLinepackSchema = z.object({
   cambioPendienteDesde: z.string().nullable().optional(),
   /** La alerta abierta de la inversión, para cerrarla al volver. */
   idAlerta: z.string().nullable().optional(),
+  /**
+   * Última evaluación con dato. Con un cambio en curso se escribe en cada
+   * vuelta: si quedó vieja (reinicio), el tiempo se cuenta de nuevo.
+   */
   fechaActualizacion: z.string().optional(),
 });
 export type IEstadoInversionLinepack = z.infer<
