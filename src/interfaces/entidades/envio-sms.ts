@@ -39,6 +39,9 @@ export const TipoAlertaEnvioSchema = z.enum([
   "Estación de bombeo - Falla de variador",
   "Estación de bombeo - Nivel alto",
   "Estación de bombeo - Error de comunicación",
+  // Linepack. Los destinatarios salen de `DestinatariosLinepack`.
+  "Linepack - Inversión de flujo",
+  "Linepack - Vuelta al sentido configurado",
 ]);
 // El nombre del TIPO se mantiene igual al original (TipoAlerta, sin prefijo I
 // porque nunca fue una interface) — solo la constante *Schema se renombró

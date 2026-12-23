@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { LimiteScadaSchema } from "./rechazo-limite-scada";
+import { SentidoTramoLinepackSchema } from "./config-tramo-linepack";
 import { LocalidadSchema } from "./localidad";
 import { GatewayLorawanSchema } from "./gateway-lorawan";
 import { DivisionSchema } from "../tenant/usuario/permiso";
@@ -73,6 +74,11 @@ export const TipoAlertaSchema = z.enum([
   // Estación de bombeo: el variador de una bomba informa falla activa (lectura
   // fresca del RTU). Va con `idEstacionBombeo` e `idBomba`. La abre y cierra gas-api-rtu.
   "Falla de variador",
+  // Linepack: el sentido real de un tramo pasa a ir contra el configurado, y su
+  // vuelta. Van sin punto ni deveui, con `codigoTramoLinepack`. No confundir con
+  // "Flujo inverso", que es la alarma de un medidor.
+  "Inversión de flujo en tramo",
+  "Vuelta al sentido configurado en tramo",
 ]);
 export type ITipoAlerta = z.infer<typeof TipoAlertaSchema>;
 
@@ -102,6 +108,12 @@ export const ValoresAlertaSchema = AlertaInputsNucv2Schema.extend({
   limite: LimiteScadaSchema.optional(),
   valorRechazado: z.number().optional(),
   codigoOpc: z.string().optional(),
+  // Linepack (inversión y vuelta). La hora es el `timestamp` de la alerta y los
+  // sentidos son respecto de `origen → destino` del tramo.
+  sentidoAnterior: SentidoTramoLinepackSchema.optional(),
+  sentidoNuevo: SentidoTramoLinepackSchema.optional(),
+  /** Diferencia de presión entre los extremos al avisar, en bar y sin signo. */
+  diferenciaPresionBar: z.number().nonnegative().optional(),
 }).nullable();
 export type IValoresAlerta = z.infer<typeof ValoresAlertaSchema>;
 
@@ -140,6 +152,8 @@ export const AlertaSchema = z.object({
   idBomba: z.string().optional(),
   /** `_id` del GatewayLorawan, sólo en alertas de tipo "Gateway sin reportar" */
   idGatewayLorawan: z.string().optional(),
+  /** `codigo` del `TramoLinepack` (con `idCliente`), sólo en alertas de linepack. */
+  codigoTramoLinepack: z.string().optional(),
   numeroSerieCorrectora: z.string().nullable().optional(),
   fechaCreacion: z.string().optional(),
   // Virtuals
@@ -191,6 +205,7 @@ export interface IAlerta {
   idEstacionBombeo?: string;
   idBomba?: string;
   idGatewayLorawan?: string;
+  codigoTramoLinepack?: string;
   numeroSerieCorrectora?: string | null;
   fechaCreacion?: string;
   // Virtuals

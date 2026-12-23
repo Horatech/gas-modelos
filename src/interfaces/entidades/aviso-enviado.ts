@@ -25,6 +25,7 @@ export const ReglaAvisoSchema = z.object({
     "perfil",
     "tarea",
     "mantenimiento",
+    "destinatariosLinepack",
   ]),
   id: z.string().optional(),
 });
@@ -38,6 +39,7 @@ export const RegistroAvisoSchema = z.object({
   idUsuario: z.string().optional(),
   idAlerta: z.string().optional(),
   idPuntoMedicion: z.string().optional(),
+  codigoTramoLinepack: z.string().optional(),
   tipoAlerta: z.string().optional(),
   reglas: z.array(ReglaAvisoSchema).optional(),
   idTarea: z.string().optional(),
@@ -53,6 +55,7 @@ export const AvisoEnviadoSchema = z.object({
   idUsuario: z.string().optional(),
   idAlerta: z.string().optional(),
   idPuntoMedicion: z.string().optional(),
+  codigoTramoLinepack: z.string().optional(),
   tipoAlerta: z.string().optional(),
   reglas: z.array(ReglaAvisoSchema).optional(),
   idTarea: z.string().optional(),
