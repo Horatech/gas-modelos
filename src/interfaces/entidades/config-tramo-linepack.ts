@@ -1,6 +1,6 @@
 /**
  * Lo que un administrador configura sobre un tramo de linepack: el sentido de
- * flujo, si es una derivación y sus límites de presión. El proveedor (7P) no
+ * flujo, si es una derivación, sus límites de presión y sus alertas. El proveedor (7P) no
  * publica el sentido ni los límites; la derivación sale del `cano` de su
  * segmentación y acá se puede corregir.
  *
@@ -10,7 +10,8 @@
  * Un dato ausente o `null` es "sin configurar": en el sentido rige
  * `origen → destino`; en derivación rige 7P (`cano` que empieza con `TGS-` es
  * troncal; cualquier otro, derivación); sin límites propios, rigen los de sus
- * nodos (`UmbralLinepack`), como heredados. Una derivación cargada manda sobre
+ * nodos (`UmbralLinepack`), como heredados; en alertas, la inversión queda
+ * activa, a los 5 minutos. Una derivación cargada manda sobre
  * 7P, incluido `sin-identificar`. Sin `cano` ni valor cargado queda "sin
  * identificar", **nunca "no"**.
  */
@@ -57,6 +58,25 @@ export const LimitesTramoLinepackSchema = z
   });
 export type ILimitesTramoLinepack = z.infer<typeof LimitesTramoLinepackSchema>;
 
+/** Aviso de inversión del sentido de flujo (y de su vuelta) de un tramo. */
+export const AlertaInversionTramoLinepackSchema = z.object({
+  activa: z.boolean(),
+  /** Minutos que se tiene que sostener el cambio para avisar, ida y vuelta. */
+  duracionMin: z.number().int().positive(),
+});
+export type IAlertaInversionTramoLinepack = z.infer<
+  typeof AlertaInversionTramoLinepackSchema
+>;
+
+/** Lo que rige en un tramo sin `alertas.inversion` cargada. */
+export const ALERTA_INVERSION_LINEPACK_DEFECTO: Readonly<IAlertaInversionTramoLinepack> =
+  Object.freeze({ activa: true, duracionMin: 5 });
+
+export const AlertasTramoLinepackSchema = z.object({
+  inversion: AlertaInversionTramoLinepackSchema.nullable().optional(),
+});
+export type IAlertasTramoLinepack = z.infer<typeof AlertasTramoLinepackSchema>;
+
 const valores = {
   /** Sin valor, rige `origen → destino`. */
   sentidoConfigurado: SentidoTramoLinepackSchema.nullable().optional(),
@@ -69,6 +89,8 @@ const valores = {
   fuenteDerivacion: z.string().nullable().optional(),
   /** El juego propio del tramo; sin valor, rigen los de sus nodos. */
   limites: LimitesTramoLinepackSchema.nullable().optional(),
+  /** Qué alertas genera el tramo; sin valor, `ALERTA_INVERSION_LINEPACK_DEFECTO`. */
+  alertas: AlertasTramoLinepackSchema.nullable().optional(),
 };
 
 /** Lo que se carga para un tramo: el body del `PUT`. */

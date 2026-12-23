@@ -25,6 +25,8 @@ export * from "./tramo-linepack";
 export * from "./umbral-linepack";
 export * from "./panel-linepack";
 export * from "./config-tramo-linepack";
+export * from "./destinatarios-linepack";
+export * from "./estado-inversion-linepack";
 export * from "./valor-virtual";
 export * from "./aquiom";
 export * from "./cuenta-cliente";

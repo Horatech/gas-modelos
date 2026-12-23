@@ -9,6 +9,8 @@ export const AlertaPushSchema = z.object({
   // Ausente en alertas de parque (equipos fuera de línea) o de infraestructura.
   idPuntoMedicion: z.string().optional(),
   nombrePunto: z.string().optional(),
+  // Alertas de linepack: el tramo, en lugar del punto.
+  codigoTramoLinepack: z.string().optional(),
   valor: z.number().optional(),
   unidad: z.string().optional(),
   limite: z.number().optional(),
