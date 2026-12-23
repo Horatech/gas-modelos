@@ -50,10 +50,11 @@ export const TramoLinepackSchema = z.object({
   volumenM3: z.number().nullable().optional(),
   diametroInternoM: z.number().nullable().optional(),
   /**
-   * Presión de trabajo del caño **en kg/cm², como la publica el proveedor**
-   * (`presion_trabajo_kgcm2` de `/api/segmentacion`). No es la unidad de las
-   * presiones medidas (bar manométrica): no se convierte para no inventar si es
-   * relativa o absoluta.
+   * Presión de trabajo del caño **en kg/cm²**. El proveedor la publica en bar
+   * (`presion_trabajo_bar` de `/api/segmentacion`) y la sincronización la guarda
+   * convertida (× 1,01972); `null` si no la trae. No es la unidad de las
+   * presiones medidas (bar manométrica). No está confirmado si es relativa o
+   * absoluta: convertir la unidad no lo resuelve.
    */
   presionTrabajoKgcm2: z.number().nullable().optional(),
   /** `transporte`, `alta`, `media`, `desconocido`… Lista abierta: la define el proveedor. */
