@@ -29,3 +29,7 @@ import _ "embed"
 //
 //go:embed bundle.json
 var bundleCrudo []byte
+
+// Bundle devuelve el JSON Schema con las anotaciones x-*, para que lo lea el
+// motor común (datos-go-motor/esquema).
+func Bundle() []byte { return bundleCrudo }
