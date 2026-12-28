@@ -39,14 +39,14 @@ export type IUbicacionLog = z.infer<typeof UbicacionLogSchema>;
 
 export const LogBaseSchema = z.object({
   _id: z.string().optional(),
-  fecha: z.string().optional(), // cuándo ocurrió, reloj del emisor
-  fechaRecepcion: z.string().optional(), // cuándo entró al backend
-  origen: OrigenLogSchema.optional(),
-  tenant: TenantInfoGasSchema.optional(),
-  device: DeviceInfoSchema.optional(),
+  fecha: z.string().optional().meta({ "x-bson": "date" }), // cuándo ocurrió, reloj del emisor
+  fechaRecepcion: z.string().optional().meta({ "x-bson": "date" }), // cuándo entró al backend
+  origen: OrigenLogSchema.optional().meta({ "x-bson": "mixed" }),
+  tenant: TenantInfoGasSchema.optional().meta({ "x-bson": "mixed" }),
+  device: DeviceInfoSchema.optional().meta({ "x-bson": "mixed" }),
   idEntidad: z.string().optional(),
   entidad: z.string().optional(), // a qué colección apunta idEntidad
-  ubicacion: UbicacionLogSchema.optional(),
+  ubicacion: UbicacionLogSchema.optional().meta({ "x-bson": "mixed" }),
   resultado: z.enum(["ok", "error", "parcial"]).optional(),
   codigoRespuesta: z.number().optional(),
   tiempoRespuesta: z.number().optional(),
@@ -94,12 +94,14 @@ export type IDatosLogNfc = z.infer<typeof DatosLogNfcSchema>;
 
 export const LogNfcSchema = LogBaseSchema.extend({
   tipo: z.literal("NFC"),
-  datos: DatosLogNfcSchema.optional(),
+  datos: DatosLogNfcSchema.optional().meta({ "x-bson": "mixed" }),
 });
 
 ////// UNIÓN
 
-export const LogSchema = z.discriminatedUnion("tipo", [LogNfcSchema]);
+export const LogSchema = z
+  .discriminatedUnion("tipo", [LogNfcSchema])
+  .meta({ "x-collection": "logs" });
 export type ILogAny = z.infer<typeof LogSchema>;
 export type ILog<T extends TipoLog = TipoLog> = Extract<ILogAny, { tipo: T }>;
 

@@ -32,7 +32,7 @@ import type { IMedidorElectrico } from './medidor-electrico';
 // CLAUDE.md, "De solo tipos a schemas Zod".
 export const RegistroMedidorElectricoSchema = z.object({
   _id: z.string().optional(),
-  timestamp: z.string().optional(), // ISO, cierre de la hora en UTC
+  timestamp: z.string().optional().meta({ "x-bson": "date" }), // ISO, cierre de la hora en UTC
   // Acumulados del medidor (Wh / varh)
   whImportadaAcum: z.number().optional(),
   whExportadaAcum: z.number().optional(),
@@ -98,27 +98,27 @@ export const RegistroMedidorElectricoSchema = z.object({
   regresionAcumulado: z.boolean().optional(),
   deveui: z.string().optional(),
   deviceName: z.string().optional(),
-  idMedidorElectrico: z.string().optional(),
-  idPuntoMedicion: z.string().optional(),
-  idCliente: z.string().optional(),
+  idMedidorElectrico: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "MedidorElectricoSchema" }),
+  idPuntoMedicion: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "PuntoMedicionSchema" }),
+  idCliente: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
   idUnidadNegocio: z.string().optional(),
   idCentroOperativo: z.string().optional(),
   idLocalidad: z.string().optional(),
   idCuenca: z.string().optional(),
   idsGrupos: z.array(z.string()).optional(),
   idsAgrupaciones: z.array(z.string()).optional(),
-  fechaCreacion: z.string().optional(),
+  fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
   // Virtuals
-  cliente: ClienteSchema.optional(),
-  unidadNegocio: UnidadNegocioSchema.optional(),
-  centroOperativo: CentroOperativoSchema.optional(),
-  localidad: LocalidadSchema.optional(),
-  cuenca: CuencaSchema.optional(),
-  puntoMedicion: z.custom<IPuntoMedicion>().optional(),
-  medidorElectrico: z.custom<IMedidorElectrico>().optional(),
-  grupos: z.array(GrupoSchema).optional(),
-  agrupaciones: z.array(AgrupacionSchema).optional(),
-});
+  cliente: ClienteSchema.optional().meta({ "x-populate": { ref: "ClienteSchema", localField: "idCliente", foreignField: "_id", justOne: true } }),
+  unidadNegocio: UnidadNegocioSchema.optional().meta({ "x-populate": { ref: "UnidadNegocioSchema", localField: "idUnidadNegocio", foreignField: "_id", justOne: true } }),
+  centroOperativo: CentroOperativoSchema.optional().meta({ "x-populate": { ref: "CentroOperativoSchema", localField: "idCentroOperativo", foreignField: "_id", justOne: true } }),
+  localidad: LocalidadSchema.optional().meta({ "x-populate": { ref: "LocalidadSchema", localField: "idLocalidad", foreignField: "_id", justOne: true } }),
+  cuenca: CuencaSchema.optional().meta({ "x-populate": { ref: "CuencaSchema", localField: "idCuenca", foreignField: "_id", justOne: true } }),
+  puntoMedicion: z.custom<IPuntoMedicion>().optional().meta({ "x-populate": { ref: "PuntoMedicionSchema", localField: "idPuntoMedicion", foreignField: "_id", justOne: true } }),
+  medidorElectrico: z.custom<IMedidorElectrico>().optional().meta({ "x-populate": { ref: "MedidorElectricoSchema", localField: "idMedidorElectrico", foreignField: "_id", justOne: true } }),
+  grupos: z.array(GrupoSchema).optional().meta({ "x-populate": { ref: "GrupoSchema", localField: "idsGrupos", foreignField: "_id", justOne: false } }),
+  agrupaciones: z.array(AgrupacionSchema).optional().meta({ "x-populate": { ref: "AgrupacionSchema", localField: "idsAgrupaciones", foreignField: "_id", justOne: false } }),
+}).meta({ "x-collection": "registromedidorelectricos" });
 
 /**
  * Interface hand-written (mismo shape que el schema): parte del SCC de

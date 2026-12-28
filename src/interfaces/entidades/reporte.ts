@@ -21,23 +21,71 @@ export type reporteTypes = z.infer<typeof ReporteTypesSchema>;
 // IMedidorResidencialAgua, IScada, IPuntoMedicion, IUnidadPresion,
 // IValoresReporte, IDispositivoExternoNuc) como z.custom: ver CLAUDE.md, "De
 // solo tipos a schemas Zod".
-export const ReporteSchema = z.object({
-  _id: z.string().optional(),
-  fechaCreacion: z.string().optional(),
-  tenant: TenantInfoGasSchema.optional(),
-  device: DeviceInfoSchema.optional(),
-  idsAsignados: z.array(z.string()).optional(),
-  idsAsignadosHash: z.string().optional(),
-  valores: z.custom<IValoresReporte>().optional(),
-  tipoReporte: ReporteTypesSchema.optional(),
-  // Virtuals
-  puntoMedicion: z.custom<IPuntoMedicion>().optional(),
-  dispositivoExterno: z.custom<IDispositivoExternoNuc>().optional(),
-  unidadPresion: z.custom<IUnidadPresion>().optional(),
-  medidorResidencial: z.custom<IMedidorResidencial>().optional(),
-  medidorResidencialAgua: z.custom<IMedidorResidencialAgua>().optional(),
-  scada: z.custom<IScada>().optional(),
-});
+export const ReporteSchema = z
+  .object({
+    _id: z.string().optional(),
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+    tenant: TenantInfoGasSchema.optional().meta({ "x-bson": "mixed" }),
+    device: DeviceInfoSchema.optional().meta({ "x-bson": "mixed" }),
+    idsAsignados: z.array(z.string()).optional(),
+    idsAsignadosHash: z.string().optional(),
+    valores: z.custom<IValoresReporte>().optional().meta({ "x-bson": "mixed" }),
+    tipoReporte: ReporteTypesSchema.optional(),
+    // Virtuals
+    puntoMedicion: z
+      .custom<IPuntoMedicion>()
+      .optional()
+      .meta({
+        "x-populate": {
+          ref: "PuntoMedicionSchema",
+          localField: "idsAsignados",
+          foreignField: "_id",
+          justOne: false,
+        },
+      }),
+    dispositivoExterno: z
+      .custom<IDispositivoExternoNuc>()
+      .optional()
+      .meta({ "x-computed": true }),
+    unidadPresion: z
+      .custom<IUnidadPresion>()
+      .optional()
+      .meta({
+        "x-populate": {
+          ref: "UnidadPresionSchema",
+          localField: "idsAsignados",
+          foreignField: "_id",
+          justOne: false,
+        },
+      }),
+    medidorResidencial: z
+      .custom<IMedidorResidencial>()
+      .optional()
+      .meta({
+        "x-populate": {
+          ref: "MedidorResidencialSchema",
+          localField: "idsAsignados",
+          foreignField: "_id",
+          justOne: false,
+        },
+      }),
+    medidorResidencialAgua: z
+      .custom<IMedidorResidencialAgua>()
+      .optional()
+      .meta({ "x-computed": true }),
+    scada: z
+      .custom<IScada>()
+      .optional()
+      .meta({
+        "x-populate": {
+          ref: "ScadaSchema",
+          localField: "idsAsignados",
+          foreignField: "_id",
+          justOne: false,
+        },
+      }),
+  })
+  .meta({ "x-collection": "reportes" });
 
 /**
  * Interface hand-written (mismo shape que el schema): parte del SCC de

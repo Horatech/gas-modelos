@@ -33,15 +33,15 @@ const limite = z.number().nonnegative().nullable();
 
 const valores = {
   /** Presión mínima operativa, en `unidad`. */
-  lo: limite,
+  lo: limite.meta({ "x-computed": true }),
   /** Presión mínima crítica, en `unidad`. */
-  lolo: limite,
+  lolo: limite.meta({ "x-computed": true }),
   /** Presión máxima operativa, en `unidad`. */
-  hi: limite,
+  hi: limite.meta({ "x-computed": true }),
   /** Presión máxima crítica, en `unidad`. */
-  hihi: limite,
+  hihi: limite.meta({ "x-computed": true }),
   /** La `unidad` de la señal del nodo al cargar (`bar` o `kg/cm2`). */
-  unidad: z.string().min(1),
+  unidad: z.string().min(1).meta({ "x-computed": true }),
 };
 
 /**
@@ -105,25 +105,35 @@ export type IDefectoUmbralLinepack = z.infer<
 >;
 
 /** Sin refine: zod 4 no deja hacer `.omit` sobre un schema refinado. */
-export const UmbralLinepackSchema = z.object({
-  _id: z.string().optional(),
-  idCliente: z.string(),
-  /** El nodo de la red de linepack, `ACTIVO.SEÑAL`: la clave con `idCliente`. */
-  nodo: z.string().min(1),
-  /** El punto de medición del nodo (real, o virtual en la limitadora): dato, no clave. */
-  idPuntoMedicion: z.string().optional(),
-  /** El juego propio, en `unidad`. */
-  lo: limite.optional(),
-  lolo: limite.optional(),
-  hi: limite.optional(),
-  hihi: limite.optional(),
-  /** La unidad del juego propio (la de la señal al cargar); sin propio, puede faltar. */
-  unidad: z.string().min(1).optional(),
-  porDefecto: DefectoUmbralLinepackSchema.nullable().optional(),
-  /** Quién cargó el último cambio. */
-  idUsuario: z.string().optional(),
-  fechaActualizacion: z.string().optional(),
-});
+export const UmbralLinepackSchema = z
+  .object({
+    _id: z.string().optional(),
+    idCliente: z
+      .string()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    /** El nodo de la red de linepack, `ACTIVO.SEÑAL`: la clave con `idCliente`. */
+    nodo: z.string().min(1),
+    /** El punto de medición del nodo (real, o virtual en la limitadora): dato, no clave. */
+    idPuntoMedicion: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "PuntoMedicionSchema" }),
+    /** El juego propio, en `unidad`. */
+    lo: limite.optional(),
+    lolo: limite.optional(),
+    hi: limite.optional(),
+    hihi: limite.optional(),
+    /** La unidad del juego propio (la de la señal al cargar); sin propio, puede faltar. */
+    unidad: z.string().min(1).optional(),
+    porDefecto: DefectoUmbralLinepackSchema.nullable().optional(),
+    /** Quién cargó el último cambio. */
+    idUsuario: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "UsuarioSchema" }),
+    fechaActualizacion: z.string().optional(),
+  })
+  .meta({ "x-collection": "umbrallinepacks" });
 export type IUmbralLinepack = z.infer<typeof UmbralLinepackSchema>;
 
 export const CreateUmbralLinepackSchema = UmbralLinepackSchema.omit({

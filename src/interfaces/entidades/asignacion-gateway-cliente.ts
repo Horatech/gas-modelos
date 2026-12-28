@@ -13,17 +13,17 @@ import { GatewayLorawanSchema } from "./gateway-lorawan";
  */
 export const AsignacionGatewayClienteSchema = z.object({
   _id: z.string().optional(),
-  idCliente: z.string().optional(),
+  idCliente: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
   /** `_id` del documento GatewayLorawan en gas-datos */
-  idGatewayLorawan: z.string().optional(),
+  idGatewayLorawan: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "GatewayLorawanSchema" }),
   /** EUI64 denormalizado del gateway, para filtrar coberturas sin populate */
   gatewayId: z.string().optional(),
-  fechaCreacion: z.string().optional(),
+  fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
 
   // Virtuals
-  cliente: ClienteSchema.optional(),
-  gateway: GatewayLorawanSchema.optional(),
-});
+  cliente: ClienteSchema.optional().meta({ "x-populate": { ref: "ClienteSchema", localField: "idCliente", foreignField: "_id", justOne: true } }),
+  gateway: GatewayLorawanSchema.optional().meta({ "x-populate": { ref: "GatewayLorawanSchema", localField: "idGatewayLorawan", foreignField: "_id", justOne: true } }),
+}).meta({ "x-collection": "asignaciongatewayclientes" });
 export type IAsignacionGatewayCliente = z.infer<typeof AsignacionGatewayClienteSchema>;
 
 // CREATE / UPDATE

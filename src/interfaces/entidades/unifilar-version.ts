@@ -10,21 +10,25 @@
 import { z } from "zod";
 import type { IUnifilar, OrigenUnifilar } from "./unifilar";
 
-export const UnifilarVersionSchema = z.object({
-  _id: z.string().optional(),
-  idUnifilar: z.string(),
-  idCliente: z.string(),
-  svg: z.string(),
-  autor: z.string(),
-  idAutor: z.string().optional(),
-  fecha: z.string(),
-  nota: z.string().optional(),
-  /** Presente sólo si la versión fue publicada. */
-  fechaPublicacion: z.string().optional(),
-  /** Quién la publicó por última vez (la versión 0 no lo tiene: la publicó el import). */
-  publicadaPor: z.string().optional(),
-  idPublicadaPor: z.string().optional(),
-});
+export const UnifilarVersionSchema = z
+  .object({
+    _id: z.string().optional(),
+    idUnifilar: z
+      .string()
+      .meta({ "x-bson": "objectId", "x-ref": "UnifilarSchema" }),
+    idCliente: z.string().meta({ "x-bson": "objectId" }),
+    svg: z.string(),
+    autor: z.string(),
+    idAutor: z.string().optional().meta({ "x-bson": "objectId" }),
+    fecha: z.string().meta({ "x-bson": "date" }),
+    nota: z.string().optional(),
+    /** Presente sólo si la versión fue publicada. */
+    fechaPublicacion: z.string().optional().meta({ "x-bson": "date" }),
+    /** Quién la publicó por última vez (la versión 0 no lo tiene: la publicó el import). */
+    publicadaPor: z.string().optional(),
+    idPublicadaPor: z.string().optional().meta({ "x-bson": "objectId" }),
+  })
+  .meta({ "x-collection": "unifilarversiones" });
 export type IUnifilarVersion = z.infer<typeof UnifilarVersionSchema>;
 
 export type IResumenVersion = Omit<IUnifilarVersion, "svg">;

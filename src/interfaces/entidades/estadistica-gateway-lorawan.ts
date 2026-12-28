@@ -31,12 +31,12 @@ export const EstadisticaGatewayLorawanSchema = z.object({
   txReceived: z.number().optional(),
   txEmitted: z.number().optional(),
   /** Conteo de paquetes rx por frecuencia (Hz) — ocupación de canal */
-  rxPorFrecuencia: z.record(z.string(), z.number()).optional(),
+  rxPorFrecuencia: z.record(z.string(), z.number()).optional().meta({ "x-bson": "mixed" }),
   /** Conteo de paquetes rx por data rate */
-  rxPorDr: z.record(z.string(), z.number()).optional(),
-  txPorFrecuencia: z.record(z.string(), z.number()).optional(),
-  txPorDr: z.record(z.string(), z.number()).optional(),
-});
+  rxPorDr: z.record(z.string(), z.number()).optional().meta({ "x-bson": "mixed" }),
+  txPorFrecuencia: z.record(z.string(), z.number()).optional().meta({ "x-bson": "mixed" }),
+  txPorDr: z.record(z.string(), z.number()).optional().meta({ "x-bson": "mixed" }),
+}).meta({ "x-collection": "estadisticagatewaylorawans" });
 export type IEstadisticaGatewayLorawan = z.infer<typeof EstadisticaGatewayLorawanSchema>;
 
 // CREATE

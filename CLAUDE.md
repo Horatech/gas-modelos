@@ -40,3 +40,25 @@ Antes de agregar un populate a uno de estos archivos, hay que confirmar si cierr
 - Los tipos genéricos (`auxiliares/exactly.ts`, `listado.ts`, `queryParams.ts`, `responses.ts`) son interfaces puras, sin schema: no se fuerza un `z.object` genérico.
 - `test/predicados.test.mjs` fija los errores que la capa semántica impide (netear energía importada con exportada, sumar Vm con Vb, sumar un odómetro, etc.). Un perfil nuevo en el catálogo de canales queda cubierto por los tests de invariantes.
 - Para sumar una división se replica la cadena de "Residencial": dispositivo, entidad medidor por `deveui` y `IPuntoMedicion` con `idMedidor*` + `fechaAsignacionMedidor*` y `division`. El catálogo es `Division` en `src/interfaces/tenant/usuario/permiso.ts`.
+
+## Anotaciones y módulo Go
+
+`go/` publica la metadata de persistencia que va a consumir `gas-datos-go` (GPE-638). Misma convención que `gestion-modelos` y `seguridad-modelos-nest`. Describe **lo que hace el schema Mongoose de `gas-datos`**, no lo que dice el tipo TS.
+
+| Clave de `.meta()` | Dónde | Qué declara |
+|---|---|---|
+| `x-collection` | schema | colección Mongo |
+| `x-bson` | propiedad | `objectId` / `date` / `mixed` (`@Prop({type: Object})`: no se castea nada adentro) |
+| `x-ref` | propiedad | `@Prop({ref})`: el populate reemplaza el id en su lugar |
+| `x-populate` | propiedad | `schema.virtual()`: `{ref, localField, foreignField, justOne}` |
+| `x-setter` | propiedad | `uppercase` / `lowercase` |
+| `x-computed` | propiedad | está en el tipo TS pero el schema Mongoose no lo tiene: no se persiste |
+
+Al agregar o cambiar un campo de una entidad, en el mismo PR: anotarlo, `npm run build && npm run gen:json-schema && npm run gen:bundle-go`, y commitear `go/esquema/bundle.json`. Si falta la anotación no hay error: en Go el filtro devuelve 200 con lista vacía. El tag de Go es `go/vX.Y.Z`; un agente no lo pushea sin orden expresa.
+
+Lo que las anotaciones no pueden decir va a mano en el `meta.go` de `gas-datos-go`:
+
+- Campos de Mongoose que no están en el tipo: seis de `ExportJob` (`query`, `objetoStorage`, `leaseHasta`, `disponibleDesde`, `queryHash`, `cancelacionPedida`) y `EstadoOnPremise.fechaCreacion`.
+- `gateways` de `CoberturaLorawan` y `RecepcionUplink`: array en el tipo, `Object` en Mongoose, así que no se inicializa a `[]`.
+- `Token.client`: sub-documento embebido cuyo schema es también una entidad.
+- Virtuals sin propiedad en el tipo: `cuenca` y `grupos` de `Correctora` y `Scada`, `cliente` de `EnvioSms`.

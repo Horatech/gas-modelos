@@ -29,7 +29,7 @@ export type IGatewayRecepcion = z.infer<typeof GatewayRecepcionSchema>;
  * colección histórica.
  */
 export const UltimaRecepcionSchema = z.object({
-  fecha: z.string().optional(),
+  fecha: z.string().optional().meta({ "x-bson": "date" }),
   fCnt: z.number().optional(),
   fPort: z.number().optional(),
   /** Data rate del uplink */
@@ -44,7 +44,7 @@ export const UltimaRecepcionSchema = z.object({
   codeRate: z.string().optional(),
   adr: z.boolean().optional(),
   /** Una entrada por gateway que escuchó el uplink */
-  gateways: z.array(GatewayRecepcionSchema).optional(),
+  gateways: z.array(GatewayRecepcionSchema).optional().meta({ "x-bson": "mixed" }),
   /** Diversidad de recepción: cuántos gateways lo escucharon */
   cantidadGateways: z.number().optional(),
   /** `gatewayId` del gateway con mejor RSSI */
@@ -77,10 +77,10 @@ export const RecepcionUplinkSchema = UltimaRecepcionSchema.extend({
   idLoraServer: z.string().optional(),
   idCliente: z.string().optional(),
   /** Ubicación del dispositivo/punto al momento de la recepción */
-  ubicacion: CoordenadasSchema.optional(),
+  ubicacion: CoordenadasSchema.optional().meta({ "x-bson": "mixed" }),
   /** Punto GeoJSON para queries geoespaciales (índice 2dsphere) */
-  geojson: GeoJSONSchema.optional(),
-});
+  geojson: GeoJSONSchema.optional().meta({ "x-bson": "mixed" }),
+}).meta({ "x-collection": "recepcionuplinks" });
 export type IRecepcionUplink = z.infer<typeof RecepcionUplinkSchema>;
 
 // CREATE

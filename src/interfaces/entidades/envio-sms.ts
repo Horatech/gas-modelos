@@ -71,41 +71,114 @@ export const AgrupacionEnvioSchema = z.enum([
 // así por servicios existentes); solo el *Schema se renombró.
 export type Agrupacion = z.infer<typeof AgrupacionEnvioSchema>;
 
-export const EnvioSmsSchema = z.object({
-  _id: z.string().optional(),
-  idCliente: z.string().optional(),
+export const EnvioSmsSchema = z
+  .object({
+    _id: z.string().optional(),
+    idCliente: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
 
-  agrupacion: AgrupacionEnvioSchema.optional(),
-  tipoEnvio: TipoEnvioSchema.optional(),
+    agrupacion: AgrupacionEnvioSchema.optional(),
+    tipoEnvio: TipoEnvioSchema.optional(),
 
-  // Condiciones de envio
-  tiposAlerta: z.array(TipoAlertaEnvioSchema).optional(),
+    // Condiciones de envio
+    tiposAlerta: z.array(TipoAlertaEnvioSchema).optional(),
 
-  // Mensaje
-  mensaje: z.string().optional(),
+    // Mensaje
+    mensaje: z.string().optional().meta({ "x-computed": true }),
 
-  // Fechas
-  fechaCreacion: z.date().optional(),
-  fechaEnvio: z.date().nullable().optional(),
+    // Fechas
+    fechaCreacion: z.date().optional().meta({ "x-computed": true }),
+    fechaEnvio: z.date().nullable().optional().meta({ "x-computed": true }),
 
-  // Referencias
+    // Referencias
 
-  idUnidadNegocio: z.string().nullable().optional(),
-  idCentroOperativo: z.string().nullable().optional(),
-  idGrupo: z.string().nullable().optional(),
-  idAgrupacion: z.string().nullable().optional(),
-  idLocalidad: z.string().nullable().optional(),
+    idUnidadNegocio: z
+      .string()
+      .nullable()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+    idCentroOperativo: z
+      .string()
+      .nullable()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "CentroOperativoSchema" }),
+    idGrupo: z
+      .string()
+      .nullable()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "GrupoSchema" }),
+    idAgrupacion: z
+      .string()
+      .nullable()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "AgrupacionSchema" }),
+    idLocalidad: z
+      .string()
+      .nullable()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "LocalidadSchema" }),
 
-  idsUsuarios: z.array(z.string()).optional(),
+    idsUsuarios: z
+      .array(z.string())
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "UsuarioSchema" }),
 
-  // Virtual
-  unidadNegocio: UnidadNegocioSchema.optional(),
-  centroOperativo: CentroOperativoSchema.optional(),
-  grupo: GrupoSchema.optional(),
-  agrupacion2: GasAgrupacionSchema.optional(),
-  localidad: LocalidadSchema.optional(),
-  usuarios: z.array(UsuarioSchema).optional(),
-});
+    // Virtual
+    unidadNegocio: UnidadNegocioSchema.optional().meta({
+      "x-populate": {
+        ref: "UnidadNegocioSchema",
+        localField: "idUnidadNegocio",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    centroOperativo: CentroOperativoSchema.optional().meta({
+      "x-populate": {
+        ref: "CentroOperativoSchema",
+        localField: "idCentroOperativo",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    grupo: GrupoSchema.optional().meta({
+      "x-populate": {
+        ref: "GrupoSchema",
+        localField: "idGrupo",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    agrupacion2: GasAgrupacionSchema.optional().meta({
+      "x-populate": {
+        ref: "AgrupacionSchema",
+        localField: "idAgrupacion",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    localidad: LocalidadSchema.optional().meta({
+      "x-populate": {
+        ref: "LocalidadSchema",
+        localField: "idLocalidad",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    usuarios: z
+      .array(UsuarioSchema)
+      .optional()
+      .meta({
+        "x-populate": {
+          ref: "UsuarioSchema",
+          localField: "idsUsuarios",
+          foreignField: "_id",
+          justOne: false,
+        },
+      }),
+  })
+  .meta({ "x-collection": "enviosms" });
 export type IEnvioSms = z.infer<typeof EnvioSmsSchema>;
 
 const omitir = {

@@ -26,10 +26,10 @@ export const TramoRedSchema = z.object({
   /** `037-001`. Único por cliente: es la clave del re-import. */
   codigo: z.string(),
   /** El nivel más bajo que declara la fuente; si no declara ninguno, la raíz. */
-  idSistema: z.string(),
+  idSistema: z.string().meta({ "x-bson": "objectId", "x-ref": "SistemaSchema" }),
   /** `desde` alimenta a `hasta`, igual que en `EnlaceRed`. Vacíos si la fuente no trae topología. */
-  idNodoDesde: z.string().nullable().optional(),
-  idNodoHasta: z.string().nullable().optional(),
+  idNodoDesde: z.string().nullable().optional().meta({ "x-bson": "objectId", "x-ref": "NodoRedSchema" }),
+  idNodoHasta: z.string().nullable().optional().meta({ "x-bson": "objectId", "x-ref": "NodoRedSchema" }),
   /** Nombre del caño en el GIS (`Nombre_Ca`: "Cobo - Mar Chiquita"). */
   nombre: z.string().optional(),
   tipo: TipoTramoSchema.optional(),
@@ -38,12 +38,12 @@ export const TramoRedSchema = z.object({
   /** Bar relativo, como el proveedor. */
   presionTrabajoBar: z.number().nullable().optional(),
   /** LineString, `[lng, lat]`. Índice 2dsphere en el backend. */
-  geojson: GeoJSONSchema.optional(),
+  geojson: GeoJSONSchema.optional().meta({ "x-bson": "mixed" }),
   origen: OrigenRedSchema,
-  fuente: FuenteRedSchema.optional(),
-  fechaCreacion: z.string().optional(),
-  idCliente: z.string(),
-});
+  fuente: FuenteRedSchema.optional().meta({ "x-computed": true }),
+  fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+  idCliente: z.string().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+}).meta({ "x-collection": "tramoreds" });
 export type ITramoRed = z.infer<typeof TramoRedSchema>;
 
 export const CreateTramoRedSchema = TramoRedSchema.omit({ _id: true });

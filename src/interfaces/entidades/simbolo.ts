@@ -47,25 +47,32 @@ export const EmpalmeSimboloSchema = z.object({
 });
 export type IEmpalmeSimbolo = z.infer<typeof EmpalmeSimboloSchema>;
 
-export const SimboloSchema = z.object({
-  _id: z.string().optional(),
-  idCliente: z.string(),
-  /** Único por cliente; el mismo valor que el `data-tipo` del SVG. */
-  codigo: z.string().regex(CODIGO_SIMBOLO),
-  nombre: z.string(),
-  /** La de la guía: `INST · ESTACIONES`. */
-  categoria: z.string().optional(),
-  /** El dibujo en la grilla 56×36, sin `<svg>` alrededor. Colores en atributos, sin clases. */
-  svg: z.string(),
-  /** La parte del dibujo que toca los caños: con ella se encaja el símbolo en el diagrama. */
-  cuerpo: CajaSimboloSchema,
-  /** Las tomas del símbolo; sin ellas, un caño llega al borde del cuerpo. Las usan el conversor y el editor. */
-  tomas: z.array(TomaSimboloSchema).optional(),
-  /** Dónde se engancha un caño al símbolo (la punta real del caño, no la toma). Sin empalmes, el símbolo no recibe caños. */
-  empalmes: z.array(EmpalmeSimboloSchema).optional(),
-  /** Código del símbolo que lo reemplaza: el editor lo oculta de la paleta, pero los unifilares viejos lo siguen dibujando. */
-  reemplazadoPor: z.string().regex(CODIGO_SIMBOLO).optional(),
-});
+export const SimboloSchema = z
+  .object({
+    _id: z.string().optional(),
+    idCliente: z
+      .string()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    /** Único por cliente; el mismo valor que el `data-tipo` del SVG. */
+    codigo: z.string().regex(CODIGO_SIMBOLO),
+    nombre: z.string(),
+    /** La de la guía: `INST · ESTACIONES`. */
+    categoria: z.string().optional(),
+    /** El dibujo en la grilla 56×36, sin `<svg>` alrededor. Colores en atributos, sin clases. */
+    svg: z.string(),
+    /** La parte del dibujo que toca los caños: con ella se encaja el símbolo en el diagrama. */
+    cuerpo: CajaSimboloSchema.meta({ "x-bson": "mixed" }),
+    /** Las tomas del símbolo; sin ellas, un caño llega al borde del cuerpo. Las usan el conversor y el editor. */
+    tomas: z.array(TomaSimboloSchema).optional().meta({ "x-bson": "mixed" }),
+    /** Dónde se engancha un caño al símbolo (la punta real del caño, no la toma). Sin empalmes, el símbolo no recibe caños. */
+    empalmes: z
+      .array(EmpalmeSimboloSchema)
+      .optional()
+      .meta({ "x-bson": "mixed" }),
+    /** Código del símbolo que lo reemplaza: el editor lo oculta de la paleta, pero los unifilares viejos lo siguen dibujando. */
+    reemplazadoPor: z.string().regex(CODIGO_SIMBOLO).optional(),
+  })
+  .meta({ "x-collection": "simbolos" });
 export type ISimbolo = z.infer<typeof SimboloSchema>;
 
 export const CreateSimboloSchema = SimboloSchema.omit({ _id: true });

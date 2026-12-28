@@ -86,41 +86,67 @@ export type ReversibilidadFrontera = z.infer<
   typeof ReversibilidadFronteraSchema
 >;
 
-export const ZonaBalanceSchema = z.object({
-  _id: z.string().optional(),
-  nombre: z.string().optional(),
-  descripcion: z.string().optional(),
-  commodity: CommoditySchema.optional(),
-  /** Nivel de red de la zona. El backend valida `codigo` contra `commodity`. */
-  nivelRed: NivelRedSchema.optional(),
-  /**
-   * Zona padre. El **anidamiento** es lo que permite que la conservación cierre
-   * por nivel y que el excedente propague sólo cuando corresponde. El backend
-   * valida que no haya ciclos.
-   */
-  idZonaPadre: z.string().nullable().optional(),
-  /**
-   * El punto que delimita la zona: transformador MT/BT, ERP, estación de bombeo,
-   * válvula reductora. Sin populate, a propósito (ver cabecera del archivo).
-   */
-  idPuntoFrontera: z.string().nullable().optional(),
-  reversibilidadFrontera: ReversibilidadFronteraSchema.optional(),
-  observabilidadAlmacenamiento: ObservabilidadAlmacenamientoSchema.optional(),
-  /**
-   * Umbral de inversión, si se conoce: por debajo, la inyección de la zona sólo
-   * alivia la carga del nodo frontera y **no se ve aguas arriba**; por encima, el
-   * flujo se invierte. Un balance agregado por UN o Localidad no ve la generación
-   * distribuida hasta que se cruza. Lo calcula el backend, no se carga a mano.
-   */
-  umbralInversion: z.number().nullable().optional(),
-  fechaCreacion: z.string().optional(),
-  // Tenancy: la zona es de red, pero se opera desde una organización
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  // Virtual
-  unidadNegocio: UnidadNegocioSchema.optional(),
-});
+export const ZonaBalanceSchema = z
+  .object({
+    _id: z.string().optional(),
+    nombre: z.string().optional(),
+    descripcion: z.string().optional(),
+    commodity: CommoditySchema.optional(),
+    /** Nivel de red de la zona. El backend valida `codigo` contra `commodity`. */
+    nivelRed: NivelRedSchema.optional().meta({ "x-bson": "mixed" }),
+    /**
+     * Zona padre. El **anidamiento** es lo que permite que la conservación cierre
+     * por nivel y que el excedente propague sólo cuando corresponde. El backend
+     * valida que no haya ciclos.
+     */
+    idZonaPadre: z
+      .string()
+      .nullable()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "ZonaBalanceSchema" }),
+    /**
+     * El punto que delimita la zona: transformador MT/BT, ERP, estación de bombeo,
+     * válvula reductora. Sin populate, a propósito (ver cabecera del archivo).
+     */
+    idPuntoFrontera: z
+      .string()
+      .nullable()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "PuntoMedicionSchema" }),
+    reversibilidadFrontera: ReversibilidadFronteraSchema.optional(),
+    observabilidadAlmacenamiento: ObservabilidadAlmacenamientoSchema.optional(),
+    /**
+     * Umbral de inversión, si se conoce: por debajo, la inyección de la zona sólo
+     * alivia la carga del nodo frontera y **no se ve aguas arriba**; por encima, el
+     * flujo se invierte. Un balance agregado por UN o Localidad no ve la generación
+     * distribuida hasta que se cruza. Lo calcula el backend, no se carga a mano.
+     */
+    umbralInversion: z.number().nullable().optional(),
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+    // Tenancy: la zona es de red, pero se opera desde una organización
+    idCliente: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    idUnidadNegocio: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+    idCentroOperativo: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "CentroOperativoSchema" }),
+    // Virtual
+    unidadNegocio: UnidadNegocioSchema.optional().meta({
+      "x-populate": {
+        ref: "UnidadNegocioSchema",
+        localField: "idUnidadNegocio",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+  })
+  .meta({ "x-collection": "zonabalances" });
 export type IZonaBalance = z.infer<typeof ZonaBalanceSchema>;
 
 const omitir = { _id: true, unidadNegocio: true } as const;

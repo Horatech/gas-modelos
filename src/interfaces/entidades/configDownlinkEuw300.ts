@@ -30,7 +30,7 @@ export const EstadoConfigDownlinkEuw300Schema = z.enum([
 export type EstadoConfigDownlinkEuw300 = z.infer<typeof EstadoConfigDownlinkEuw300Schema>;
 
 export const IntentoConfigDownlinkEuw300Schema = z.object({
-  fecha: z.string().optional(), // ISO del intento
+  fecha: z.string().optional().meta({ "x-bson": "date" }), // ISO del intento
   resultado: z.enum(["ok", "error"]).optional(),
   error: z.string().optional(), // mensaje si resultado = 'error'
 });
@@ -51,26 +51,26 @@ export const ConfigDownlinkEuw300Schema = z.object({
   //
   estado: EstadoConfigDownlinkEuw300Schema.optional(),
   intentos: z.number().optional(), // contador de downlinks enviados (tope configurable)
-  ultimoIntento: z.string().optional(), // ISO del último envío
+  ultimoIntento: z.string().optional().meta({ "x-bson": "date" }), // ISO del último envío
   historialIntentos: z.array(IntentoConfigDownlinkEuw300Schema).optional(), // acotado al tope de intentos
   //
-  fechaSolicitud: z.string().optional(), // ISO en que el usuario guardó la config
-  fechaEnviado: z.string().optional(), // ISO en que se encoló el downlink en ChirpStack
-  fechaConfirmado: z.string().optional(), // ISO del ack=true del device (Clase A)
+  fechaSolicitud: z.string().optional().meta({ "x-bson": "date" }), // ISO en que el usuario guardó la config
+  fechaEnviado: z.string().optional().meta({ "x-bson": "date" }), // ISO en que se encoló el downlink en ChirpStack
+  fechaConfirmado: z.string().optional().meta({ "x-bson": "date" }), // ISO del ack=true del device (Clase A)
   //
-  idLoraServer: z.string().optional(),
+  idLoraServer: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "LoraServerSchema" }),
   //
-  idCliente: z.string().optional(),
+  idCliente: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
   idUnidadNegocio: z.string().optional(),
   idCentroOperativo: z.string().optional(),
   //
-  fechaCreacion: z.string().optional(),
-  fechaActualizacion: z.string().optional(),
+  fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+  fechaActualizacion: z.string().optional().meta({ "x-bson": "date" }),
   // Populate
-  cliente: ClienteSchema.optional(),
-  dispositivo: DispositivoSchema.optional(),
-  loraServer: LoraServerSchema.optional(),
-});
+  cliente: ClienteSchema.optional().meta({ "x-populate": { ref: "ClienteSchema", localField: "idCliente", foreignField: "_id", justOne: true } }),
+  dispositivo: DispositivoSchema.optional().meta({ "x-populate": { ref: "DispositivoSchema", localField: "deveui", foreignField: "deveui", justOne: true } }),
+  loraServer: LoraServerSchema.optional().meta({ "x-populate": { ref: "LoraServerSchema", localField: "idLoraServer", foreignField: "_id", justOne: true } }),
+}).meta({ "x-collection": "configdownlinkeuw300" });
 export type IConfigDownlinkEuw300 = z.infer<typeof ConfigDownlinkEuw300Schema>;
 
 ////// CREATE / UPDATE

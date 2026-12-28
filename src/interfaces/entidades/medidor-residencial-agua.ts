@@ -28,10 +28,10 @@ export type ITitularMedidorResidencialAgua = z.infer<typeof TitularMedidorReside
 export const MedidorResidencialAguaSchema = z.object({
   _id: z.string().optional(),
   deviceMeterNumber: z.string().optional(),
-  deveui: z.string().optional(),
+  deveui: z.string().optional().meta({ "x-setter": "lowercase" }),
   deviceName: z.string().optional(),
-  fechaCreacion: z.string().optional(),
-  ultimoReporte: z.custom<IReporte>().optional(),
+  fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+  ultimoReporte: z.custom<IReporte>().optional().meta({ "x-bson": "mixed" }),
   estadoActual: EstadoCorrectoraSchema.optional(),
   /**
    * Ancla del dial del medidor mecánico para el vínculo VIGENTE, en m³. Copia
@@ -71,12 +71,12 @@ export const MedidorResidencialAguaSchema = z.object({
    * acá, y el baseline `provisorio` se confirma en este instante, no en la
    * instalación.
    */
-  fechaAnclaje: z.string().nullable().optional(),
-  ubicacionGps: CoordenadasSchema.optional(),
+  fechaAnclaje: z.string().nullable().optional().meta({ "x-bson": "date" }),
+  ubicacionGps: CoordenadasSchema.optional().meta({ "x-bson": "mixed" }),
   direccion: z.string().optional(),
   nombre: z.string().optional(),
   descripcion: z.string().optional(),
-  titular: TitularMedidorResidencialAguaSchema.optional(),
+  titular: TitularMedidorResidencialAguaSchema.optional().meta({ "x-bson": "mixed" }),
   corregido: z.boolean().optional(),
   modelo: z.string().optional(),
   letra: z.string().optional(),
@@ -85,21 +85,21 @@ export const MedidorResidencialAguaSchema = z.object({
   diametro: z.number().optional(),
   caudalMaximo: z.number().optional(),
   claseMetrologica: z.string().optional(),
-  fechaAsignacionDispositivo: z.string().nullable().optional(),
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  idLocalidad: z.string().optional(),
-  idCuenca: z.string().optional(),
-  idsGrupos: z.array(z.string()).optional(),
+  fechaAsignacionDispositivo: z.string().nullable().optional().meta({ "x-bson": "date" }),
+  idCliente: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+  idUnidadNegocio: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+  idCentroOperativo: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "CentroOperativoSchema" }),
+  idLocalidad: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "LocalidadSchema" }),
+  idCuenca: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "CuencaSchema" }),
+  idsGrupos: z.array(z.string()).optional().meta({ "x-bson": "objectId", "x-ref": "GrupoSchema" }),
   // Populate
-  unidadNegocio: UnidadNegocioSchema.optional(),
-  centroOperativo: CentroOperativoSchema.optional(),
-  localidad: LocalidadSchema.optional(),
-  cuenca: CuencaSchema.optional(),
-  grupos: z.array(GrupoSchema).optional(),
-  dispositivo: z.custom<IDispositivo>().optional(),
-});
+  unidadNegocio: UnidadNegocioSchema.optional().meta({ "x-populate": { ref: "UnidadNegocioSchema", localField: "idUnidadNegocio", foreignField: "_id", justOne: true } }),
+  centroOperativo: CentroOperativoSchema.optional().meta({ "x-populate": { ref: "CentroOperativoSchema", localField: "idCentroOperativo", foreignField: "_id", justOne: true } }),
+  localidad: LocalidadSchema.optional().meta({ "x-populate": { ref: "LocalidadSchema", localField: "idLocalidad", foreignField: "_id", justOne: true } }),
+  cuenca: CuencaSchema.optional().meta({ "x-populate": { ref: "CuencaSchema", localField: "idCuenca", foreignField: "_id", justOne: true } }),
+  grupos: z.array(GrupoSchema).optional().meta({ "x-populate": { ref: "GrupoSchema", localField: "idsGrupos", foreignField: "_id", justOne: false } }),
+  dispositivo: z.custom<IDispositivo>().optional().meta({ "x-populate": { ref: "DispositivoSchema", localField: "deveui", foreignField: "deveui", justOne: true } }),
+}).meta({ "x-collection": "medidorresidencialaguas" });
 
 /**
  * Interface hand-written (mismo shape que el schema): parte del SCC de

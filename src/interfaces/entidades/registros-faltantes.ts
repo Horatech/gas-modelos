@@ -1,10 +1,12 @@
 import { z } from "zod";
 
-export const RegistroFaltanteSchema = z.object({
-  _id: z.string().optional(),
-  timestamp: z.string().optional(),
-  deveui: z.string().optional(),
-});
+export const RegistroFaltanteSchema = z
+  .object({
+    _id: z.string().optional(),
+    timestamp: z.string().optional().meta({ "x-bson": "date" }),
+    deveui: z.string().optional(),
+  })
+  .meta({ "x-collection": "registrofaltantes" });
 export type IRegistroFaltante = z.infer<typeof RegistroFaltanteSchema>;
 
 ////// CREATE

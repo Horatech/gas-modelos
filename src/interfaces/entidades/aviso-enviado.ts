@@ -47,29 +47,31 @@ export const RegistroAvisoSchema = z.object({
 export type IRegistroAviso = z.infer<typeof RegistroAvisoSchema>;
 
 // Definido explicito (sin .omit().required()): ver gas/auditoria/create.ts.
-export const AvisoEnviadoSchema = z.object({
-  _id: z.string().optional(),
-  fecha: z.string().optional(),
-  origen: z.string().optional(),
-  idCliente: z.string().optional(),
-  idUsuario: z.string().optional(),
-  idAlerta: z.string().optional(),
-  idPuntoMedicion: z.string().optional(),
-  codigoTramoLinepack: z.string().optional(),
-  tipoAlerta: z.string().optional(),
-  reglas: z.array(ReglaAvisoSchema).optional(),
-  idTarea: z.string().optional(),
-  canal: CanalAvisoSchema,
-  resultado: ResultadoAvisoSchema,
-  error: z.string().optional(),
-  destino: z.string().optional(),
-  titulo: z.string().optional(),
-  mensaje: z.string().optional(),
-  idNotificacion: z.string().optional(),
-  idExterno: z.string().optional(),
-  entrega: z.string().optional(),
-  errorEntrega: z.number().optional(),
-});
+export const AvisoEnviadoSchema = z
+  .object({
+    _id: z.string().optional(),
+    fecha: z.string().optional().meta({ "x-bson": "date" }),
+    origen: z.string().optional(),
+    idCliente: z.string().optional().meta({ "x-bson": "objectId" }),
+    idUsuario: z.string().optional().meta({ "x-bson": "objectId" }),
+    idAlerta: z.string().optional().meta({ "x-bson": "objectId" }),
+    idPuntoMedicion: z.string().optional().meta({ "x-bson": "objectId" }),
+    codigoTramoLinepack: z.string().optional().meta({ "x-computed": true }),
+    tipoAlerta: z.string().optional(),
+    reglas: z.array(ReglaAvisoSchema).optional(),
+    idTarea: z.string().optional().meta({ "x-bson": "objectId" }),
+    canal: CanalAvisoSchema,
+    resultado: ResultadoAvisoSchema,
+    error: z.string().optional(),
+    destino: z.string().optional(),
+    titulo: z.string().optional(),
+    mensaje: z.string().optional(),
+    idNotificacion: z.string().optional().meta({ "x-bson": "objectId" }),
+    idExterno: z.string().optional(),
+    entrega: z.string().optional(),
+    errorEntrega: z.number().optional(),
+  })
+  .meta({ "x-collection": "avisosEnviados" });
 export type IAvisoEnviado = z.infer<typeof AvisoEnviadoSchema>;
 
 // Actualizacion de entrega que devuelve el proveedor (Twilio) para un aviso.

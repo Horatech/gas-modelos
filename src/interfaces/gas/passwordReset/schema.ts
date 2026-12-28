@@ -5,19 +5,24 @@ import type { IUsuario } from "../../tenant/usuario/schema";
 export const TipoTokenSchema = z.enum(["reset", "definir-clave", "verificar-email"]);
 export type ITipoToken = z.infer<typeof TipoTokenSchema>;
 
-export const PasswordResetSchema = z.object({
-  _id: z.string().optional(),
-  idUsuario: z.string().optional(),
-  token: z.string().optional(),
-  tipo: TipoTokenSchema.optional(),
-  // sólo en verificar-email: la dirección nueva, normalizada
-  email: z.string().optional(),
-  vencimiento: z.string().optional(),
-  utilizado: z.boolean().optional(),
+export const PasswordResetSchema = z
+  .object({
+    _id: z.string().optional(),
+    idUsuario: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "UsuarioSchema" }),
+    token: z.string().optional(),
+    tipo: TipoTokenSchema.optional(),
+    // sólo en verificar-email: la dirección nueva, normalizada
+    email: z.string().optional(),
+    vencimiento: z.string().optional().meta({ "x-bson": "date" }),
+    utilizado: z.boolean().optional(),
 
-  // virtuals
-  usuario: z.custom<IUsuario>().optional(),
-});
+    // virtuals
+    usuario: z
+      .custom<IUsuario>()
+      .optional()
+      .meta({ "x-populate": { ref: "UsuarioSchema", localField: "idUsuario", foreignField: "_id", justOne: true } }),
+  })
+  .meta({ "x-collection": "passwordresets" });
 export type IPasswordReset = z.infer<typeof PasswordResetSchema>;
 
 export const CreatePasswordResetSchema = PasswordResetSchema.omit({

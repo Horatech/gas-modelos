@@ -6,7 +6,14 @@ export const LoraServerConfigPorAppSchema = z.object({
   idLoraServer: z.string(),
   deviceProfileID: z.string().optional(),
   //
-  loraServer: LoraServerSchema.optional(),
+  loraServer: LoraServerSchema.optional().meta({
+    "x-populate": {
+      ref: "LoraServerSchema",
+      localField: "idLoraServer",
+      foreignField: "_id",
+      justOne: true,
+    },
+  }),
 });
 export type ILoraServerConfigPorApp = z.infer<
   typeof LoraServerConfigPorAppSchema

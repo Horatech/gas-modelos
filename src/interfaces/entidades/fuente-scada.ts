@@ -33,8 +33,8 @@ export type PerfilNodeIdScada = z.infer<typeof PerfilNodeIdScadaSchema>;
 
 export const FuenteScadaSchema = z.object({
   _id: z.string().optional(),
-  fechaCreacion: z.string().optional(),
-  idCliente: z.string(),
+  fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+  idCliente: z.string().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
   /** Prefijo de los tags de esta fuente: el nombre del nodo SCADA (`FIX`, `FIX02`). Sin `.` ni espacios. */
   alias: z.string().regex(/^[^.\s]+$/),
   /** La de los tags sin prefijo. Una por cliente. */
@@ -45,7 +45,7 @@ export const FuenteScadaSchema = z.object({
   perfilNodeId: PerfilNodeIdScadaSchema,
   /** Para mostrar en el portal */
   nombre: z.string().optional(),
-});
+}).meta({ "x-collection": "fuentescadas" });
 export type IFuenteScada = z.infer<typeof FuenteScadaSchema>;
 
 export const CreateFuenteScadaSchema = FuenteScadaSchema.omit({ _id: true });

@@ -33,40 +33,53 @@ export type IComposicionTramoLinepack = z.infer<
   typeof ComposicionTramoLinepackSchema
 >;
 
-export const TramoLinepackSchema = z.object({
-  _id: z.string().optional(),
-  /**
-   * El enlace PM→PM del que cuelga. Vacío mientras algún extremo no tenga punto
-   * de medición: hoy, los nodos virtuales del proveedor, hasta que exista el PM
-   * virtual (gas-insideht-doc #345). El re-import lo completa.
-   */
-  idEnlaceRed: z.string().nullable().optional(),
-  /** `088-001-A`. Único por cliente: es la clave del re-import. */
-  codigo: z.string(),
-  /** `SYS_088_001_A`: con esto se pegan los valores del proveedor. */
-  assetId: z.string(),
-  idSistema: z.string(),
-  longitudM: z.number().nullable().optional(),
-  volumenM3: z.number().nullable().optional(),
-  diametroInternoM: z.number().nullable().optional(),
-  /**
-   * Presión de trabajo del caño **en kg/cm²**. El proveedor la publica en bar
-   * (`presion_trabajo_bar` de `/api/segmentacion`) y la sincronización la guarda
-   * convertida (× 1,01972); `null` si no la trae. No es la unidad de las
-   * presiones medidas (bar manométrica). No está confirmado si es relativa o
-   * absoluta: convertir la unidad no lo resuelve.
-   */
-  presionTrabajoKgcm2: z.number().nullable().optional(),
-  /** `transporte`, `alta`, `media`, `desconocido`… Lista abierta: la define el proveedor. */
-  regimen: z.string().nullable().optional(),
-  linepackSignificativo: z.boolean().nullable().optional(),
-  composicion: z.array(ComposicionTramoLinepackSchema).optional(),
-  fuente: FuenteRedSchema,
-  /** `generado_at` de la corrida del proveedor que trajo este tramo. */
-  generadoAt: z.string().optional(),
-  fechaCreacion: z.string().optional(),
-  idCliente: z.string(),
-});
+export const TramoLinepackSchema = z
+  .object({
+    _id: z.string().optional(),
+    /**
+     * El enlace PM→PM del que cuelga. Vacío mientras algún extremo no tenga punto
+     * de medición: hoy, los nodos virtuales del proveedor, hasta que exista el PM
+     * virtual (gas-insideht-doc #345). El re-import lo completa.
+     */
+    idEnlaceRed: z
+      .string()
+      .nullable()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "EnlaceRedSchema" }),
+    /** `088-001-A`. Único por cliente: es la clave del re-import. */
+    codigo: z.string(),
+    /** `SYS_088_001_A`: con esto se pegan los valores del proveedor. */
+    assetId: z.string(),
+    idSistema: z
+      .string()
+      .meta({ "x-bson": "objectId", "x-ref": "SistemaSchema" }),
+    longitudM: z.number().nullable().optional(),
+    volumenM3: z.number().nullable().optional(),
+    diametroInternoM: z.number().nullable().optional(),
+    /**
+     * Presión de trabajo del caño **en kg/cm²**. El proveedor la publica en bar
+     * (`presion_trabajo_bar` de `/api/segmentacion`) y la sincronización la guarda
+     * convertida (× 1,01972); `null` si no la trae. No es la unidad de las
+     * presiones medidas (bar manométrica). No está confirmado si es relativa o
+     * absoluta: convertir la unidad no lo resuelve.
+     */
+    presionTrabajoKgcm2: z.number().nullable().optional(),
+    /** `transporte`, `alta`, `media`, `desconocido`… Lista abierta: la define el proveedor. */
+    regimen: z.string().nullable().optional(),
+    linepackSignificativo: z.boolean().nullable().optional(),
+    composicion: z
+      .array(ComposicionTramoLinepackSchema)
+      .optional()
+      .meta({ "x-bson": "mixed" }),
+    fuente: FuenteRedSchema,
+    /** `generado_at` de la corrida del proveedor que trajo este tramo. */
+    generadoAt: z.string().optional(),
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+    idCliente: z
+      .string()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+  })
+  .meta({ "x-collection": "tramolinepacks" });
 export type ITramoLinepack = z.infer<typeof TramoLinepackSchema>;
 
 export const CreateTramoLinepackSchema = TramoLinepackSchema.omit({

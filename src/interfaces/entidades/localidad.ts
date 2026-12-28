@@ -16,38 +16,51 @@ import { GridEra5Schema } from "./clima-historico";
 export const OrigenGeometriaLocalidadSchema = z.enum(["OSM", "Manual", "Puntos"]);
 export type OrigenGeometriaLocalidad = z.infer<typeof OrigenGeometriaLocalidadSchema>;
 
-export const LocalidadSchema = z.object({
-  _id: z.string().optional(),
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
+export const LocalidadSchema = z
+  .object({
+    _id: z.string().optional(),
+    idCliente: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    idUnidadNegocio: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+    idCentroOperativo: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "CentroOperativoSchema" }),
 
-  nombre: z.string().optional(),
+    nombre: z.string().optional(),
 
-  /**
-   * Geografia de la Localidad (INSIDEht 2.0). La jerarquia UN/CO NO tiene geometria
-   * propia: agregan/sectorizan hacia arriba desde las Localidades que contienen.
-   * Todos los campos son opcionales (aditivos): una Localidad sin geo se excluye de
-   * las metricas/clima por zona.
-   */
-  ubicacion: CoordenadasSchema.optional(), // centroide (siempre que haya geo) — usado para consultar clima y centrar mapa
-  geojson: GeoJSONSchema.optional(), // poligono opcional de la zona (Polygon / MultiPolygon) — indice 2dsphere en gas-datos
-  origenGeometria: OrigenGeometriaLocalidadSchema.optional(),
-  osmRelationId: z.number().optional(), // referencia a la relacion OSM cuando origenGeometria === "OSM"
+    /**
+     * Geografia de la Localidad (INSIDEht 2.0). La jerarquia UN/CO NO tiene geometria
+     * propia: agregan/sectorizan hacia arriba desde las Localidades que contienen.
+     * Todos los campos son opcionales (aditivos): una Localidad sin geo se excluye de
+     * las metricas/clima por zona.
+     */
+    ubicacion: CoordenadasSchema.optional().meta({ "x-bson": "mixed" }), // centroide (siempre que haya geo) — usado para consultar clima y centrar mapa
+    geojson: GeoJSONSchema.optional().meta({ "x-bson": "mixed" }), // poligono opcional de la zona (Polygon / MultiPolygon) — indice 2dsphere en gas-datos
+    origenGeometria: OrigenGeometriaLocalidadSchema.optional(),
+    osmRelationId: z.number().optional(), // referencia a la relacion OSM cuando origenGeometria === "OSM"
 
-  /**
-   * Celda de la grilla ERA5-Land a la que cae el centroide. La resuelve y la escribe
-   * `gas-api-clima`; es la clave con la que se busca la serie climatica HISTORICA
-   * (grados-dia) de la Localidad. Deriva de `ubicacion`: una Localidad sin centroide
-   * no tiene celda y queda fuera del historico hasta que cargue su geografia.
-   */
-  gridEra5: GridEra5Schema.optional(),
+    /**
+     * Celda de la grilla ERA5-Land a la que cae el centroide. La resuelve y la escribe
+     * `gas-api-clima`; es la clave con la que se busca la serie climatica HISTORICA
+     * (grados-dia) de la Localidad. Deriva de `ubicacion`: una Localidad sin centroide
+     * no tiene celda y queda fuera del historico hasta que cargue su geografia.
+     */
+    gridEra5: GridEra5Schema.optional().meta({ "x-bson": "mixed" }),
 
-  // Virtuals
-  cliente: ClienteSchema.optional(),
-  unidadNegocio: UnidadNegocioSchema.optional(),
-  centroOperativo: CentroOperativoSchema.optional(),
-});
+    // Virtuals
+    cliente: ClienteSchema.optional().meta({
+      "x-populate": { ref: "ClienteSchema", localField: "idCliente", foreignField: "_id", justOne: true },
+    }),
+    unidadNegocio: UnidadNegocioSchema.optional().meta({
+      "x-populate": { ref: "UnidadNegocioSchema", localField: "idUnidadNegocio", foreignField: "_id", justOne: true },
+    }),
+    centroOperativo: CentroOperativoSchema.optional().meta({
+      "x-populate": {
+        ref: "CentroOperativoSchema",
+        localField: "idCentroOperativo",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+  })
+  .meta({ "x-collection": "localidads" });
 export type ILocalidad = z.infer<typeof LocalidadSchema>;
 
 /**

@@ -35,7 +35,7 @@ export const EstadoRecuperacionNmeSchema = z.enum([
 export type EstadoRecuperacionNme = z.infer<typeof EstadoRecuperacionNmeSchema>;
 
 export const IntentoRecuperacionNmeSchema = z.object({
-  fecha: z.string().optional(), // ISO del intento
+  fecha: z.string().optional().meta({ "x-bson": "date" }), // ISO del intento
   resultado: z.enum(["ok", "error"]).optional(),
   error: z.string().optional(), // mensaje si resultado = 'error'
   /**
@@ -43,40 +43,69 @@ export const IntentoRecuperacionNmeSchema = z.object({
    * 1 = día terminado sin registros · 2 = día en curso · 3 = fecha futura.
    * Con `resultado: 'ok'` (el intercambio funcionó; lo que no hay es dato).
    */
-  motivo: z.number().optional(),
+  motivo: z.number().optional().meta({ "x-computed": true }),
 });
 export type IIntentoRecuperacionNme = z.infer<
   typeof IntentoRecuperacionNmeSchema
 >;
 
-export const RecuperacionNmeSchema = z.object({
-  _id: z.string().optional(),
-  //
-  deveui: z.string().optional(),
-  deviceName: z.string().optional(),
-  dia: z.string().optional(), // ISO 00:00:00.000Z del día (UTC) a recuperar
-  //
-  estado: EstadoRecuperacionNmeSchema.optional(),
-  intentos: z.number().optional(), // contador de downlinks enviados (tope configurable)
-  ultimoIntento: z.string().optional(), // ISO del último envío
-  historialIntentos: z.array(IntentoRecuperacionNmeSchema).optional(), // acotado al tope de intentos
-  //
-  fechaDeteccion: z.string().optional(), // ISO en que se detectó el hueco
-  fechaRecuperado: z.string().optional(), // ISO en que se confirmó el día completo
-  //
-  idLoraServer: z.string().optional(),
-  //
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  //
-  fechaCreacion: z.string().optional(),
-  fechaActualizacion: z.string().optional(),
-  // Populate
-  cliente: ClienteSchema.optional(),
-  dispositivo: DispositivoSchema.optional(),
-  loraServer: LoraServerSchema.optional(),
-});
+export const RecuperacionNmeSchema = z
+  .object({
+    _id: z.string().optional(),
+    //
+    deveui: z.string().optional(),
+    deviceName: z.string().optional(),
+    dia: z.string().optional().meta({ "x-bson": "date" }), // ISO 00:00:00.000Z del día (UTC) a recuperar
+    //
+    estado: EstadoRecuperacionNmeSchema.optional(),
+    intentos: z.number().optional(), // contador de downlinks enviados (tope configurable)
+    ultimoIntento: z.string().optional().meta({ "x-bson": "date" }), // ISO del último envío
+    historialIntentos: z.array(IntentoRecuperacionNmeSchema).optional(), // acotado al tope de intentos
+    //
+    fechaDeteccion: z.string().optional().meta({ "x-bson": "date" }), // ISO en que se detectó el hueco
+    fechaRecuperado: z.string().optional().meta({ "x-bson": "date" }), // ISO en que se confirmó el día completo
+    //
+    idLoraServer: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "LoraServerSchema" }),
+    //
+    idCliente: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    idUnidadNegocio: z.string().optional(),
+    idCentroOperativo: z.string().optional(),
+    //
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+    fechaActualizacion: z.string().optional().meta({ "x-bson": "date" }),
+    // Populate
+    cliente: ClienteSchema.optional().meta({
+      "x-populate": {
+        ref: "ClienteSchema",
+        localField: "idCliente",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    dispositivo: DispositivoSchema.optional().meta({
+      "x-populate": {
+        ref: "DispositivoSchema",
+        localField: "deveui",
+        foreignField: "deveui",
+        justOne: true,
+      },
+    }),
+    loraServer: LoraServerSchema.optional().meta({
+      "x-populate": {
+        ref: "LoraServerSchema",
+        localField: "idLoraServer",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+  })
+  .meta({ "x-collection": "recuperacionnmes" });
 export type IRecuperacionNme = z.infer<typeof RecuperacionNmeSchema>;
 
 ////// CREATE

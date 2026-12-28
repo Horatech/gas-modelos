@@ -106,40 +106,42 @@ export type ITareaConsultaAsistente = z.infer<typeof TareaConsultaAsistenteSchem
 
 // Una pregunta al asistente de ayuda: qué se preguntó, qué respondió y cuánto consumió.
 // El costo no se guarda: se calcula con los tokens y el precio del modelo, que cambia.
-export const ConsultaAsistenteSchema = z.object({
-  _id: z.string().optional(),
-  idCliente: z.string(),
-  idUsuario: z.string(),
-  // Agrupa las preguntas de una misma charla; lo genera el front.
-  idConversacion: z.string(),
-  fecha: z.string().optional(),
-  // Ausente en las consultas anteriores a este campo.
-  canal: CanalAsistenteSchema.optional(),
-  // Ausente = `usuario`: las consultas anteriores a las tareas.
-  origen: OrigenConsultaAsistenteSchema.optional(),
-  // Sólo con `origen: "tarea"`. `pregunta` lleva la descripción de la tarea y `respuesta` el texto del aviso.
-  tarea: TareaConsultaAsistenteSchema.optional(),
-  pregunta: z.string(),
-  respuesta: z.string().optional(),
-  fuentes: z.array(FuenteAsistenteSchema).optional(),
-  // En el orden en que se llamaron.
-  herramientas: z.array(HerramientaConsultaAsistenteSchema).optional(),
-  // Los bloques que referencia `respuesta` con `{{bloque:<id>}}`, cada uno devuelto por una herramienta de esta
-  // consulta. Ausente en las consultas anteriores a los bloques: esas se muestran como texto.
-  bloques: BloquesRespuestaSchema.optional(),
-  // Ausente en las respuestas sin sugerencias y en las anteriores a ellas.
-  sugerencias: SugerenciasAsistenteSchema.optional(),
-  modelo: z.string().optional(),
-  tokensEntrada: z.number().nullable().optional(),
-  tokensSalida: z.number().nullable().optional(),
-  ms: z.number().optional(),
-  resultado: ResultadoConsultaAsistenteSchema,
-  error: z.string().optional(),
-  // Ausente mientras el usuario no votó la respuesta.
-  valoracion: ValoracionAsistenteSchema.optional(),
-  // Ausente mientras el 👎 no tiene una mejora en prod.
-  mejora: MejoraValoracionAsistenteSchema.optional(),
-});
+export const ConsultaAsistenteSchema = z
+  .object({
+    _id: z.string().optional(),
+    idCliente: z.string().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    idUsuario: z.string().meta({ "x-bson": "objectId" }),
+    // Agrupa las preguntas de una misma charla; lo genera el front.
+    idConversacion: z.string(),
+    fecha: z.string().optional().meta({ "x-bson": "date" }),
+    // Ausente en las consultas anteriores a este campo.
+    canal: CanalAsistenteSchema.optional(),
+    // Ausente = `usuario`: las consultas anteriores a las tareas.
+    origen: OrigenConsultaAsistenteSchema.optional(),
+    // Sólo con `origen: "tarea"`. `pregunta` lleva la descripción de la tarea y `respuesta` el texto del aviso.
+    tarea: TareaConsultaAsistenteSchema.optional().meta({ "x-bson": "mixed" }),
+    pregunta: z.string(),
+    respuesta: z.string().optional(),
+    fuentes: z.array(FuenteAsistenteSchema).optional().meta({ "x-bson": "mixed" }),
+    // En el orden en que se llamaron.
+    herramientas: z.array(HerramientaConsultaAsistenteSchema).optional().meta({ "x-bson": "mixed" }),
+    // Los bloques que referencia `respuesta` con `{{bloque:<id>}}`, cada uno devuelto por una herramienta de esta
+    // consulta. Ausente en las consultas anteriores a los bloques: esas se muestran como texto.
+    bloques: BloquesRespuestaSchema.optional().meta({ "x-bson": "mixed" }),
+    // Ausente en las respuestas sin sugerencias y en las anteriores a ellas.
+    sugerencias: SugerenciasAsistenteSchema.optional(),
+    modelo: z.string().optional(),
+    tokensEntrada: z.number().nullable().optional(),
+    tokensSalida: z.number().nullable().optional(),
+    ms: z.number().optional(),
+    resultado: ResultadoConsultaAsistenteSchema,
+    error: z.string().optional(),
+    // Ausente mientras el usuario no votó la respuesta.
+    valoracion: ValoracionAsistenteSchema.optional().meta({ "x-bson": "mixed" }),
+    // Ausente mientras el 👎 no tiene una mejora en prod.
+    mejora: MejoraValoracionAsistenteSchema.optional().meta({ "x-bson": "mixed" }),
+  })
+  .meta({ "x-collection": "consultasAsistente" });
 export type IConsultaAsistente = z.infer<typeof ConsultaAsistenteSchema>;
 
 // La valoración y la mejora no viajan al registrar la consulta: llegan después, cada una por su lado.

@@ -199,30 +199,32 @@ export const CrearExportResponseSchema = z.object({
 });
 export type ICrearExportResponse = z.infer<typeof CrearExportResponseSchema>;
 
-export const ExportJobSchema = z.object({
-  _id: z.string().optional(),
-  tipo: TipoExportJobSchema.optional(),
-  estado: EstadoExportJobSchema.optional(),
-  formato: FormatoExportSchema.optional(),
-  progreso: z.number().optional(),
-  fechaCreacion: z.string().optional(),
-  fechaInicio: z.string().optional(),
-  fechaFin: z.string().optional(),
-  nombreArchivo: z.string().optional(),
-  urlDescarga: z.string().optional(),
-  error: z.string().optional(),
-  idCliente: z.string().optional(),
-  idUsuario: z.string().optional(),
-  username: z.string().optional(),
-  // Texto legible del scope aplicado ("Localidades: 12 (Chascomús, …)"). El
-  // filtro crudo no va al Excel: una celda tiene un tope de 32.767 caracteres.
-  resumenScope: z.string().optional(),
-  filas: z.number().optional(),
-  cantidadPuntos: z.number().optional(),
-  bytes: z.number().optional(),
-  duracionMs: z.number().optional(),
-  intentos: z.number().optional(),
-  // Columnas que se pidieron pero se quitaron por permisos (PII).
-  columnasOmitidas: z.array(z.string()).optional(),
-});
+export const ExportJobSchema = z
+  .object({
+    _id: z.string().optional(),
+    tipo: TipoExportJobSchema.optional(),
+    estado: EstadoExportJobSchema.optional(),
+    formato: FormatoExportSchema.optional(),
+    progreso: z.number().optional(),
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+    fechaInicio: z.string().optional().meta({ "x-bson": "date" }),
+    fechaFin: z.string().optional().meta({ "x-bson": "date" }),
+    nombreArchivo: z.string().optional(),
+    urlDescarga: z.string().optional(),
+    error: z.string().optional(),
+    idCliente: z.string().optional(),
+    idUsuario: z.string().optional(),
+    username: z.string().optional(),
+    // Texto legible del scope aplicado ("Localidades: 12 (Chascomús, …)"). El
+    // filtro crudo no va al Excel: una celda tiene un tope de 32.767 caracteres.
+    resumenScope: z.string().optional(),
+    filas: z.number().optional(),
+    cantidadPuntos: z.number().optional(),
+    bytes: z.number().optional(),
+    duracionMs: z.number().optional(),
+    intentos: z.number().optional(),
+    // Columnas que se pidieron pero se quitaron por permisos (PII).
+    columnasOmitidas: z.array(z.string()).optional(),
+  })
+  .meta({ "x-collection": "exportjobs" });
 export type IExportJob = z.infer<typeof ExportJobSchema>;

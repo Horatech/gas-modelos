@@ -5,15 +5,19 @@
 
 import { z } from "zod";
 
-export const ValorVirtualSchema = z.object({
-  _id: z.string().optional(),
-  idCliente: z.string(),
-  idPuntoMedicion: z.string(),
-  senal: z.enum(["P_ENTRADA", "P_SALIDA"]),
-  ts: z.string(),
-  valor: z.number().nullable().optional(),
-  calidad: z.string().nullable().optional(),
-});
+export const ValorVirtualSchema = z
+  .object({
+    _id: z.string().optional(),
+    idCliente: z
+      .string()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    idPuntoMedicion: z.string(),
+    senal: z.enum(["P_ENTRADA", "P_SALIDA"]),
+    ts: z.string().meta({ "x-bson": "date" }),
+    valor: z.number().nullable().optional(),
+    calidad: z.string().nullable().optional(),
+  })
+  .meta({ "x-collection": "valorvirtuals" });
 export type IValorVirtual = z.infer<typeof ValorVirtualSchema>;
 
 export const CreateValorVirtualSchema = ValorVirtualSchema.omit({ _id: true });

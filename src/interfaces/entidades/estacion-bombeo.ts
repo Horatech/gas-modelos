@@ -22,7 +22,7 @@ export type ModoMandoBomba = z.infer<typeof ModoMandoBombaSchema>;
 
 export const BombaSchema = z.object({
   /** Estable: objetivo de los comandos y de las alertas por bomba. */
-  _id: z.string().optional(),
+  _id: z.string().optional().meta({ "x-bson": "objectId" }),
   nombre: z.string().optional(),
   /** n de la plantilla: las señales de la bomba son 'b{n}.*'. */
   numero: z.number(),
@@ -43,43 +43,45 @@ export const ValorEstadoBombeoSchema = z.object({
 });
 export type IValorEstadoBombeo = z.infer<typeof ValorEstadoBombeoSchema>;
 
-export const EstacionBombeoSchema = z.object({
-  _id: z.string().optional(),
-  nombre: z.string().optional(),
-  descripcion: z.string().optional(),
-  /**
-   * RTU asignado: número de serie del UC300 (16 hex), que es el `deveui` de su
-   * IDispositivo. Mismo nombre de campo que el resto de las entidades
-   * vinculables: lo asigna y lo libera el proceso de vinculación, no el ABM.
-   */
-  deveui: z.string().nullable().optional(),
-  /** Desde cuándo está asignado el RTU actual. Lo escribe la vinculación. */
-  fechaAsignacionDispositivo: z.string().nullable().optional(),
-  /** Estado de la estación; lo escriben la vinculación y el cálculo de estado. */
-  estadoActual: EstadoCorrectoraSchema.optional(),
-  /** Plantilla de canales del RTU ('uc300-3b', 'uc300-2b'). */
-  plantilla: z.string().optional(),
-  /**
-   * Divisor del nivel del pozo (crudo / divisor = metros). Lo fija la puesta en
-   * marcha según los decimales del sensor; ausente = el de la plantilla.
-   */
-  divisorNivel: z.number().optional(),
-  /**
-   * Nivel del pozo, en metros, a partir del cual se abre la alerta de nivel alto.
-   * Es propio de cada pozo: sin valor cargado no se alerta.
-   */
-  nivelAlarmaM: z.number().optional(),
-  bombas: z.array(BombaSchema).optional(),
-  // Calculado por el backend a partir de los reportes
-  ultimoEstado: z.record(z.string(), ValorEstadoBombeoSchema).optional(),
-  timestampUltimoReporte: z.string().nullable().optional(),
-  discrepanciasPlantilla: z.array(z.string()).optional(),
-  // Tenancy
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  idLocalidad: z.string().optional(),
-});
+export const EstacionBombeoSchema = z
+  .object({
+    _id: z.string().optional(),
+    nombre: z.string().optional(),
+    descripcion: z.string().optional(),
+    /**
+     * RTU asignado: número de serie del UC300 (16 hex), que es el `deveui` de su
+     * IDispositivo. Mismo nombre de campo que el resto de las entidades
+     * vinculables: lo asigna y lo libera el proceso de vinculación, no el ABM.
+     */
+    deveui: z.string().nullable().optional(),
+    /** Desde cuándo está asignado el RTU actual. Lo escribe la vinculación. */
+    fechaAsignacionDispositivo: z.string().nullable().optional().meta({ "x-bson": "date" }),
+    /** Estado de la estación; lo escriben la vinculación y el cálculo de estado. */
+    estadoActual: EstadoCorrectoraSchema.optional(),
+    /** Plantilla de canales del RTU ('uc300-3b', 'uc300-2b'). */
+    plantilla: z.string().optional(),
+    /**
+     * Divisor del nivel del pozo (crudo / divisor = metros). Lo fija la puesta en
+     * marcha según los decimales del sensor; ausente = el de la plantilla.
+     */
+    divisorNivel: z.number().optional(),
+    /**
+     * Nivel del pozo, en metros, a partir del cual se abre la alerta de nivel alto.
+     * Es propio de cada pozo: sin valor cargado no se alerta.
+     */
+    nivelAlarmaM: z.number().optional(),
+    bombas: z.array(BombaSchema).optional(),
+    // Calculado por el backend a partir de los reportes
+    ultimoEstado: z.record(z.string(), ValorEstadoBombeoSchema).optional().meta({ "x-bson": "mixed" }),
+    timestampUltimoReporte: z.string().nullable().optional().meta({ "x-bson": "date" }),
+    discrepanciasPlantilla: z.array(z.string()).optional(),
+    // Tenancy
+    idCliente: z.string().optional().meta({ "x-bson": "objectId" }),
+    idUnidadNegocio: z.string().optional().meta({ "x-bson": "objectId" }),
+    idCentroOperativo: z.string().optional().meta({ "x-bson": "objectId" }),
+    idLocalidad: z.string().optional().meta({ "x-bson": "objectId" }),
+  })
+  .meta({ "x-collection": "estacionbombeos" });
 export type IEstacionBombeo = z.infer<typeof EstacionBombeoSchema>;
 
 const calculados = {

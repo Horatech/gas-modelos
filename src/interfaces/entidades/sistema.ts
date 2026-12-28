@@ -27,18 +27,26 @@ export type OrigenRed = z.infer<typeof OrigenRedSchema>;
 export const FuenteRedSchema = z.enum(["aquiom", "gis"]);
 export type FuenteRed = z.infer<typeof FuenteRedSchema>;
 
-export const SistemaSchema = z.object({
-  _id: z.string().optional(),
-  nombre: z.string(),
-  /** Código del cliente: `037` en un subsistema. Opcional en la raíz. */
-  codigo: z.string().optional(),
-  /** `null` o ausente = sistema raíz. El backend valida que no haya ciclos. */
-  idSistemaPadre: z.string().nullable().optional(),
-  commodity: CommoditySchema,
-  origen: OrigenRedSchema,
-  fechaCreacion: z.string().optional(),
-  idCliente: z.string(),
-});
+export const SistemaSchema = z
+  .object({
+    _id: z.string().optional(),
+    nombre: z.string(),
+    /** Código del cliente: `037` en un subsistema. Opcional en la raíz. */
+    codigo: z.string().optional(),
+    /** `null` o ausente = sistema raíz. El backend valida que no haya ciclos. */
+    idSistemaPadre: z
+      .string()
+      .nullable()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "SistemaSchema" }),
+    commodity: CommoditySchema,
+    origen: OrigenRedSchema,
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+    idCliente: z
+      .string()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+  })
+  .meta({ "x-collection": "sistemas" });
 export type ISistema = z.infer<typeof SistemaSchema>;
 
 export const CreateSistemaSchema = SistemaSchema.omit({ _id: true });

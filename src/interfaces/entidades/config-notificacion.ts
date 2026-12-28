@@ -10,34 +10,60 @@ import { LocalidadSchema } from "./localidad";
 import { PuntoMedicionSchema } from "./punto-medicion";
 import { ScadaSchema } from "./scada";
 
-export const ConfigNotificacionSchema = z.object({
-  _id: z.string().optional(),
-  //
-  fechaCreacion: z.string().optional(),
-  tipoEnvio: TipoEnvioSchema.optional(),
-  tipoAlerta: TipoAlertaEnvioSchema.optional(),
-  idsUsuarios: z.array(z.string()).optional(),
-  tag: z.string().optional(),
-  //
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  idGrupo: z.string().optional(),
-  idAgrupacion: z.string().optional(),
-  idLocalidad: z.string().optional(),
-  idScada: z.string().optional(),
-  idPuntoMedicion: z.string().optional(),
-  // Virtuals
-  cliente: ClienteSchema.optional(),
-  unidadNegocio: UnidadNegocioSchema.optional(),
-  centroOperativo: CentroOperativoSchema.optional(),
-  grupo: GrupoSchema.optional(),
-  agrupacion: AgrupacionSchema.optional(),
-  localidad: LocalidadSchema.optional(),
-  scada: ScadaSchema.optional(),
-  puntoMedicion: PuntoMedicionSchema.optional(),
-  usuarios: z.array(UsuarioSchema).optional(),
-});
+export const ConfigNotificacionSchema = z
+  .object({
+    _id: z.string().optional(),
+    //
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+    tipoEnvio: TipoEnvioSchema.optional(),
+    tipoAlerta: TipoAlertaEnvioSchema.optional(),
+    idsUsuarios: z.array(z.string()).optional().meta({ "x-bson": "objectId" }),
+    tag: z.string().optional(),
+    //
+    idCliente: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    idUnidadNegocio: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+    idCentroOperativo: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "CentroOperativoSchema" }),
+    idGrupo: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "GrupoSchema" }),
+    idAgrupacion: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "AgrupacionSchema" }),
+    idLocalidad: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "LocalidadSchema" }),
+    idScada: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "ScadaSchema" }),
+    idPuntoMedicion: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "PuntoMedicionSchema" }),
+    // Virtuals
+    cliente: ClienteSchema.optional().meta({
+      "x-populate": { ref: "ClienteSchema", localField: "idCliente", foreignField: "_id", justOne: true },
+    }),
+    unidadNegocio: UnidadNegocioSchema.optional().meta({
+      "x-populate": { ref: "UsuarioSchema", localField: "idsUnidadNegocio", foreignField: "_id", justOne: false },
+    }),
+    centroOperativo: CentroOperativoSchema.optional().meta({
+      "x-populate": {
+        ref: "CentroOperativoSchema",
+        localField: "idCentroOperativo",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    grupo: GrupoSchema.optional().meta({
+      "x-populate": { ref: "GrupoSchema", localField: "idGrupo", foreignField: "_id", justOne: true },
+    }),
+    agrupacion: AgrupacionSchema.optional().meta({
+      "x-populate": { ref: "AgrupacionSchema", localField: "idAgrupacion", foreignField: "_id", justOne: true },
+    }),
+    localidad: LocalidadSchema.optional().meta({
+      "x-populate": { ref: "LocalidadSchema", localField: "idLocalidad", foreignField: "_id", justOne: true },
+    }),
+    scada: ScadaSchema.optional().meta({
+      "x-populate": { ref: "ScadaSchema", localField: "idScada", foreignField: "_id", justOne: true },
+    }),
+    puntoMedicion: PuntoMedicionSchema.optional().meta({
+      "x-populate": { ref: "PuntoMedicionSchema", localField: "idPuntoMedicion", foreignField: "_id", justOne: true },
+    }),
+    usuarios: z
+      .array(UsuarioSchema)
+      .optional()
+      .meta({ "x-populate": { ref: "UsuarioSchema", localField: "idsUsuarios", foreignField: "_id", justOne: false } }),
+  })
+  .meta({ "x-collection": "confignotificacions" });
 export type IConfigNotificacion = z.infer<typeof ConfigNotificacionSchema>;
 
 ////// CREATE/UPDATE

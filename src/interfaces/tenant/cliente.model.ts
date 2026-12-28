@@ -466,11 +466,11 @@ export type IConfigCliente = z.infer<typeof ConfigClienteSchema>;
 // toma de este archivo. Ver CLAUDE.md, "De solo tipos a schemas Zod".
 export const ClienteSchema = z.object({
   _id: z.string().optional(),
-  fechaCreacion: z.string().optional(),
+  fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
   activo: z.boolean().optional(),
   nombre: z.string().optional(),
   admin: z.boolean().optional(),
-  imagenes: ImagenesClienteSchema.optional(),
+  imagenes: ImagenesClienteSchema.optional().meta({ "x-bson": "mixed" }),
   tiposDispositivo: z.array(TipoDispositivoSchema).optional(),
   /**
    * Qué vende el cliente: gas, agua, electricidad… Lo declara el admin; no se
@@ -481,9 +481,9 @@ export const ClienteSchema = z.object({
    * división las cubra.
    */
   commodities: z.array(CommoditySchema).optional(),
-  integraciones: z.array(IntegracionSchema).optional(),
-  config: ConfigClienteSchema.optional(),
-});
+  integraciones: z.array(IntegracionSchema).optional().meta({ "x-bson": "mixed" }),
+  config: ConfigClienteSchema.optional().meta({ "x-bson": "mixed" }),
+}).meta({ "x-collection": "clientes" });
 export type ICliente = z.infer<typeof ClienteSchema>;
 
 // Create/Update viven acá (no en cliente.dto.ts) para no necesitar el valor

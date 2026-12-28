@@ -26,24 +26,41 @@ export const OrigenNodoNavegacionSchema = z.object({
 });
 export type IOrigenNodoNavegacion = z.infer<typeof OrigenNodoNavegacionSchema>;
 
-export const NodoNavegacionSchema = z.object({
-  _id: z.string().optional(),
-  idCliente: z.string(),
-  /** `null` o ausente en la raíz. */
-  idPadre: z.string().nullable().optional(),
-  /** Orden entre hermanos. */
-  orden: z.number(),
-  nombre: z.string(),
-  /** Una `entrada` no tiene hijos. No se edita: se borra y se crea. */
-  tipo: TipoNodoNavegacionSchema,
-  /** Alcance. Sin UN ni CO, el nodo lo ven sólo los usuarios globales. */
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  /** Qué abre la entrada. Sin forma fija hasta que lo defina la tarea del destino. */
-  destino: z.record(z.string(), z.unknown()).optional(),
-  origen: OrigenNodoNavegacionSchema.optional(),
-  fechaCreacion: z.string().optional(),
-});
+export const NodoNavegacionSchema = z
+  .object({
+    _id: z.string().optional(),
+    idCliente: z
+      .string()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    /** `null` o ausente en la raíz. */
+    idPadre: z
+      .string()
+      .nullable()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "NodoNavegacionSchema" }),
+    /** Orden entre hermanos. */
+    orden: z.number(),
+    nombre: z.string(),
+    /** Una `entrada` no tiene hijos. No se edita: se borra y se crea. */
+    tipo: TipoNodoNavegacionSchema,
+    /** Alcance. Sin UN ni CO, el nodo lo ven sólo los usuarios globales. */
+    idUnidadNegocio: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+    idCentroOperativo: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "CentroOperativoSchema" }),
+    /** Qué abre la entrada. Sin forma fija hasta que lo defina la tarea del destino. */
+    destino: z
+      .record(z.string(), z.unknown())
+      .optional()
+      .meta({ "x-bson": "mixed" }),
+    origen: OrigenNodoNavegacionSchema.optional().meta({ "x-bson": "mixed" }),
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+  })
+  .meta({ "x-collection": "nodonavegacions" });
 export type INodoNavegacion = z.infer<typeof NodoNavegacionSchema>;
 
 export const CreateNodoNavegacionSchema = NodoNavegacionSchema.omit({

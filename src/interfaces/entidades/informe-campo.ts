@@ -53,6 +53,40 @@ export interface IFirmaInformeCampo {
   fecha?: string;
 }
 
+const FirmaInformeCampoSchema = z.object({
+  idUsuario: z.string().optional(),
+  nombre: z.string().optional(),
+  fecha: z.string().optional(),
+});
+
+/** El documento como se guarda en `informescampo`. Existe para la metadata de Go: el tipo es `IInformeCampo`. */
+export const InformeCampoSchema = z.object({
+  _id: z.string().optional(),
+  fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+  idCliente: z.string().optional().meta({ "x-bson": "objectId" }),
+  idDispositivo: z.string().optional().meta({ "x-bson": "objectId" }),
+  deveui: z.string().optional(),
+  deviceName: z.string().optional(),
+  idMedidorResidencial: z.string().optional().meta({ "x-bson": "objectId" }),
+  serieMedidor: z.string().optional(),
+  idPuntoMedicion: z.string().optional().meta({ "x-bson": "objectId" }),
+  nombrePunto: z.string().optional(),
+  idUnidadNegocio: z.string().optional().meta({ "x-bson": "objectId" }),
+  idCentroOperativo: z.string().optional().meta({ "x-bson": "objectId" }),
+  idLocalidad: z.string().optional().meta({ "x-bson": "objectId" }),
+  idsAgrupaciones: z.array(z.string()).optional().meta({ "x-bson": "objectId" }),
+  division: z.string().optional(),
+  tipo: z.enum(TIPOS_INFORME_CAMPO).optional(),
+  lecturas: PedidoInformeCampoSchema.shape.lecturas.optional().meta({ "x-bson": "mixed" }),
+  verificacion: PedidoInformeCampoSchema.shape.verificacion.meta({ "x-bson": "mixed" }),
+  comentario: z.string().optional(),
+  foto: z.string().optional(),
+  estado: z.enum(ESTADOS_INFORME_CAMPO).optional(),
+  creado: FirmaInformeCampoSchema.optional().meta({ "x-bson": "mixed" }),
+  resuelto: FirmaInformeCampoSchema.optional().meta({ "x-bson": "mixed" }),
+  resolucion: z.string().optional(),
+}).meta({ "x-collection": "informescampo" });
+
 export interface IInformeCampo {
   _id?: string;
   fechaCreacion?: string;

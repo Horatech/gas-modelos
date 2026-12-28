@@ -96,8 +96,8 @@ export type ICompletitud = z.infer<typeof CompletitudSchema>;
 export const PuntoMedicionSchema = z.object({
   _id: z.string().optional(),
   // GPS
-  geojson: GeoJSONSchema.optional(),
-  ubicacion: CoordenadasSchema.optional(),
+  geojson: GeoJSONSchema.optional().meta({ "x-bson": "mixed" }),
+  ubicacion: CoordenadasSchema.optional().meta({ "x-bson": "mixed" }),
   direccion: z.string().optional(),
   localidad: z.string().optional(),
   // Detalles
@@ -106,7 +106,7 @@ export const PuntoMedicionSchema = z.object({
   codigoSimec: z.string().optional(), // Para exportacion de datos a Simec
   numeroSuministro: z.string().optional(), // Identificador Numero de Suministro para facturacion
   // Cuenta / agrupador de facturación (integración externa, p. ej. Manantial).
-  idCuenta: z.string().nullable().optional(),
+  idCuenta: z.string().nullable().optional().meta({ "x-bson": "objectId", "x-ref": "CuentaClienteSchema" }),
   codigoExternoConexion: z.string().optional(),
   codigoExternoInmueble: z.string().optional(),
   // Payload de la conexión tal como lo entrega el sistema externo, para lo que
@@ -119,45 +119,45 @@ export const PuntoMedicionSchema = z.object({
   // ninguna parte —el punto quedaba sin medidor y el dato sólo existía en un
   // log— así que no había forma de vincularlo después ni de decirle al cliente
   // qué equipo le falta dar de alta. En PROD se perdieron 3 conexiones así.
-  datosExternos: z.record(z.string(), z.any()).optional(),
+  datosExternos: z.record(z.string(), z.any()).optional().meta({ "x-bson": "mixed" }),
   diametroConexion: z.number().optional(),
   materialConexion: z.string().optional(),
   facturable: z.boolean().optional(),
   // Dispositivo externo NUC
-  idsDipositivosExternosNuc: z.array(z.string()).nullable().optional(),
-  fechaAsignacionDispositivoExternoNuc: z.string().nullable().optional(),
+  idsDipositivosExternosNuc: z.array(z.string()).nullable().optional().meta({ "x-bson": "objectId", "x-ref": "DispositivoExternoNucSchema" }),
+  fechaAsignacionDispositivoExternoNuc: z.string().nullable().optional().meta({ "x-bson": "date" }),
   // Correctora
-  idCorrectora: z.string().nullable().optional(),
-  fechaAsignacionCorrectora: z.string().nullable().optional(),
+  idCorrectora: z.string().nullable().optional().meta({ "x-bson": "objectId", "x-ref": "CorrectoraSchema" }),
+  fechaAsignacionCorrectora: z.string().nullable().optional().meta({ "x-bson": "date" }),
   desfaseHorario: z.number().nullable().optional(),
   // Unidad de Presion
-  idUnidadPresion: z.string().nullable().optional(),
-  fechaAsignacionUnidadPresion: z.string().nullable().optional(),
+  idUnidadPresion: z.string().nullable().optional().meta({ "x-bson": "objectId", "x-ref": "UnidadPresionSchema" }),
+  fechaAsignacionUnidadPresion: z.string().nullable().optional().meta({ "x-bson": "date" }),
   // Medidor Residencial
-  idMedidorResidencial: z.string().nullable().optional(),
-  fechaAsignacionMedidorResidencial: z.string().nullable().optional(),
+  idMedidorResidencial: z.string().nullable().optional().meta({ "x-bson": "objectId", "x-ref": "MedidorResidencialSchema" }),
+  fechaAsignacionMedidorResidencial: z.string().nullable().optional().meta({ "x-bson": "date" }),
   // Medidor Residencial Agua
-  idMedidorResidencialAgua: z.string().nullable().optional(),
-  fechaAsignacionMedidorResidencialAgua: z.string().nullable().optional(),
+  idMedidorResidencialAgua: z.string().nullable().optional().meta({ "x-bson": "objectId", "x-ref": "MedidorResidencialAguaSchema" }),
+  fechaAsignacionMedidorResidencialAgua: z.string().nullable().optional().meta({ "x-bson": "date" }),
   // Medidor Electrico
-  idMedidorElectrico: z.string().nullable().optional(),
-  fechaAsignacionMedidorElectrico: z.string().nullable().optional(),
+  idMedidorElectrico: z.string().nullable().optional().meta({ "x-bson": "objectId", "x-ref": "MedidorElectricoSchema" }),
+  fechaAsignacionMedidorElectrico: z.string().nullable().optional().meta({ "x-bson": "date" }),
   // Estación de bombeo (saneamiento)
-  idEstacionBombeo: z.string().nullable().optional(),
-  fechaAsignacionEstacionBombeo: z.string().nullable().optional(),
+  idEstacionBombeo: z.string().nullable().optional().meta({ "x-bson": "objectId" }),
+  fechaAsignacionEstacionBombeo: z.string().nullable().optional().meta({ "x-bson": "date" }),
   // SCADA
-  idsScada: z.array(z.string()).nullable().optional(),
-  fechaAsignacionScada: z.string().nullable().optional(),
+  idsScada: z.array(z.string()).nullable().optional().meta({ "x-bson": "objectId", "x-ref": "ScadaSchema" }),
+  fechaAsignacionScada: z.string().nullable().optional().meta({ "x-bson": "date" }),
   posicion: z.number().optional(),
   // Calculado por el backend
   estado: EstadoCorrectoraSchema.optional(),
-  timestampUltimoReporte: z.string().nullable().optional(),
+  timestampUltimoReporte: z.string().nullable().optional().meta({ "x-bson": "date" }),
   tiposAlertaActivos: z.array(TipoAlertaSchema).optional(),
   // Factor de Carga
   factorCarga: z.number().nullable().optional(),
   factorCargaEstado: FactorCargaEstadoSchema.nullable().optional(),
   fechaConsumoMaximo: z.string().nullable().optional(),
-  fechaCalculoFactorCarga: z.string().nullable().optional(),
+  fechaCalculoFactorCarga: z.string().nullable().optional().meta({ "x-bson": "date" }),
   // Los términos del FC (m³ y días gas `YYYY-MM-DD`), para explicar el número.
   consumoMaximo: z.number().nullable().optional(),
   consumoPromedio: z.number().nullable().optional(),
@@ -165,22 +165,22 @@ export const PuntoMedicionSchema = z.object({
   primerDiaFactorCarga: z.string().nullable().optional(),
   ultimoDiaFactorCarga: z.string().nullable().optional(),
   // Completitud de la serie (SML/WRC). Calculada por gas-cron.
-  completitud: CompletitudSchema.nullable().optional(),
+  completitud: CompletitudSchema.nullable().optional().meta({ "x-bson": "mixed" }),
   // Tenancy
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  idLocalidad: z.string().optional(),
-  idSubzonaTarifaria: z.string().optional(),
-  idsGrupos: z.array(z.string()).optional(),
-  idsAgrupaciones: z.array(z.string()).optional(),
-  idCuenca: z.string().optional(),
+  idCliente: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+  idUnidadNegocio: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+  idCentroOperativo: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "CentroOperativoSchema" }),
+  idLocalidad: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "LocalidadSchema" }),
+  idSubzonaTarifaria: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "SubzonaTarifariaSchema" }),
+  idsGrupos: z.array(z.string()).optional().meta({ "x-bson": "objectId", "x-ref": "GrupoSchema" }),
+  idsAgrupaciones: z.array(z.string()).optional().meta({ "x-bson": "objectId", "x-ref": "GrupoSchema" }),
+  idCuenca: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "CuencaSchema" }),
   division: DivisionSchema.optional(),
   // Clasificación del punto — qué ES el punto (instalación, rol en la red, nivel,
   // categoría tarifaria). Ortogonal a `division`, que sigue siendo tipo de equipo
   // + permiso. Objeto embebido: no agrega ninguna referencia al SCC.
   // Ver clasificacion-punto.ts y /PLAN-MODELO-CANONICO-MULTIVERTICAL.md.
-  clasificacion: ClasificacionPuntoSchema.optional(),
+  clasificacion: ClasificacionPuntoSchema.optional().meta({ "x-bson": "mixed" }),
   // Zonas de balance a las que pertenece el punto. N a N: un punto puede estar en
   // la zona de su transformador y en la del alimentador que la alimenta.
   //
@@ -191,7 +191,7 @@ export const PuntoMedicionSchema = z.object({
   // para lo mismo dejan al balance sin saber a cuál creerle.
   //
   // Ver enlace-red.ts y docs/11-tablero-operaciones/16-topologia-red.md.
-  idsZonasBalance: z.array(z.string()).optional(),
+  idsZonasBalance: z.array(z.string()).optional().meta({ "x-bson": "objectId", "x-ref": "ZonaBalanceSchema" }),
   // Sistema de red al que pertenece el punto: **uno solo** (decisión del
   // 26-oct-2026), en el nivel más bajo que se conozca —el subsistema—, igual que
   // `TramoRed.idSistema`. Cruza unidades de negocio: no reemplaza a UN/CO/Localidad.
@@ -200,7 +200,7 @@ export const PuntoMedicionSchema = z.object({
   // gas-datos desde la red (`NodoRed`, y más adelante la traza). `origenSistema`
   // dice de dónde salió; lo `manual` el recálculo no lo pisa. Sin populate: el
   // sistema se resuelve aparte (`sistema.ts` no entra al SCC de IDispositivo).
-  idSistema: z.string().nullable().optional(),
+  idSistema: z.string().nullable().optional().meta({ "x-bson": "objectId", "x-ref": "SistemaSchema" }),
   origenSistema: OrigenSistemaPuntoSchema.optional(),
   // PM virtual: nodo de la red que no tiene equipo (lo calcula el proveedor, ver `ValorVirtual`).
   // Los `*Proveedor` son lo que el proveedor declara del nodo; `null` = no lo dijo.
@@ -210,29 +210,29 @@ export const PuntoMedicionSchema = z.object({
   confianzaProveedor: z.string().nullable().optional(),
   comentarioProveedor: z.string().nullable().optional(),
   // Notificaciones
-  limitesNotificacion: LimitesNotificacionSchema.optional(),
+  limitesNotificacion: LimitesNotificacionSchema.optional().meta({ "x-bson": "mixed" }),
   // Virtuals
-  correctora: z.custom<ICorrectora>().optional(),
-  unidadPresion: z.custom<IUnidadPresion>().optional(),
-  medidorResidencial: z.custom<IMedidorResidencial>().optional(),
-  medidorResidencialAgua: z.custom<IMedidorResidencialAgua>().optional(),
-  medidorElectrico: z.custom<IMedidorElectrico>().optional(),
-  scadas: z.array(z.custom<IScada>()).optional(),
-  dispositivosExternosNuc: z.array(z.custom<IDispositivoExternoNuc>()).optional(),
-  cliente: ClienteSchema.optional(),
-  unidadNegocio: UnidadNegocioSchema.optional(),
-  centroOperativo: CentroOperativoSchema.optional(),
-  localidad2: LocalidadSchema.optional(),
-  subzonaTarifaria: SubzonaTarifariaSchema.optional(),
-  grupos: z.array(GrupoSchema).optional(),
-  agrupaciones: z.array(AgrupacionSchema).optional(),
-  cuenca: CuencaSchema.optional(),
-  cuenta: z.custom<ICuentaCliente>().optional(),
+  correctora: z.custom<ICorrectora>().optional().meta({ "x-populate": { ref: "CorrectoraSchema", localField: "idCorrectora", foreignField: "_id", justOne: true } }),
+  unidadPresion: z.custom<IUnidadPresion>().optional().meta({ "x-populate": { ref: "UnidadPresionSchema", localField: "idUnidadPresion", foreignField: "_id", justOne: true } }),
+  medidorResidencial: z.custom<IMedidorResidencial>().optional().meta({ "x-populate": { ref: "MedidorResidencialSchema", localField: "idMedidorResidencial", foreignField: "_id", justOne: true } }),
+  medidorResidencialAgua: z.custom<IMedidorResidencialAgua>().optional().meta({ "x-populate": { ref: "MedidorResidencialAguaSchema", localField: "idMedidorResidencialAgua", foreignField: "_id", justOne: true } }),
+  medidorElectrico: z.custom<IMedidorElectrico>().optional().meta({ "x-populate": { ref: "MedidorElectricoSchema", localField: "idMedidorElectrico", foreignField: "_id", justOne: true } }),
+  scadas: z.array(z.custom<IScada>()).optional().meta({ "x-populate": { ref: "ScadaSchema", localField: "idsScada", foreignField: "_id", justOne: false } }),
+  dispositivosExternosNuc: z.array(z.custom<IDispositivoExternoNuc>()).optional().meta({ "x-populate": { ref: "DispositivoExternoNucSchema", localField: "idsDipositivosExternosNuc", foreignField: "_id", justOne: false } }),
+  cliente: ClienteSchema.optional().meta({ "x-populate": { ref: "ClienteSchema", localField: "idCliente", foreignField: "_id", justOne: true } }),
+  unidadNegocio: UnidadNegocioSchema.optional().meta({ "x-populate": { ref: "UnidadNegocioSchema", localField: "idUnidadNegocio", foreignField: "_id", justOne: true } }),
+  centroOperativo: CentroOperativoSchema.optional().meta({ "x-populate": { ref: "CentroOperativoSchema", localField: "idCentroOperativo", foreignField: "_id", justOne: true } }),
+  localidad2: LocalidadSchema.optional().meta({ "x-populate": { ref: "LocalidadSchema", localField: "idLocalidad", foreignField: "_id", justOne: true } }),
+  subzonaTarifaria: SubzonaTarifariaSchema.optional().meta({ "x-populate": { ref: "SubzonaTarifariaSchema", localField: "idSubzonaTarifaria", foreignField: "_id", justOne: true } }),
+  grupos: z.array(GrupoSchema).optional().meta({ "x-populate": { ref: "GrupoSchema", localField: "idsGrupos", foreignField: "_id", justOne: false } }),
+  agrupaciones: z.array(AgrupacionSchema).optional().meta({ "x-populate": { ref: "AgrupacionSchema", localField: "idsAgrupaciones", foreignField: "_id", justOne: false } }),
+  cuenca: CuencaSchema.optional().meta({ "x-populate": { ref: "CuencaSchema", localField: "idCuenca", foreignField: "_id", justOne: true } }),
+  cuenta: z.custom<ICuentaCliente>().optional().meta({ "x-populate": { ref: "CuentaClienteSchema", localField: "idCuenta", foreignField: "_id", justOne: true } }),
   // `IZonaBalance` está FUERA del SCC de IDispositivo (no popula al punto: su
   // `idPuntoFrontera` es un string sin populate, justamente para no cerrar el
   // ciclo), así que acá se puede usar el schema real y no `z.custom`.
-  zonasBalance: z.array(ZonaBalanceSchema).optional(),
-});
+  zonasBalance: z.array(ZonaBalanceSchema).optional().meta({ "x-populate": { ref: "ZonaBalanceSchema", localField: "idsZonasBalance", foreignField: "_id", justOne: false } }),
+}).meta({ "x-collection": "puntomedicions" });
 
 /**
  * Interface hand-written (mismo shape que el schema): parte del SCC de
