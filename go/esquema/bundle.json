@@ -589,7 +589,6 @@
      "type": "string"
     },
     "codigoTramoLinepack": {
-     "x-computed": true,
      "type": "string"
     },
     "numeroSerieCorrectora": {
@@ -1750,7 +1749,6 @@
      "type": "string"
     },
     "codigoTramoLinepack": {
-     "x-computed": true,
      "type": "string"
     },
     "tipoAlerta": {
@@ -5517,7 +5515,6 @@
      "type": "string"
     },
     "codigoTramoLinepack": {
-     "x-computed": true,
      "type": "string"
     },
     "numeroSerieCorrectora": {
@@ -6114,7 +6111,6 @@
      "type": "string"
     },
     "codigoTramoLinepack": {
-     "x-computed": true,
      "type": "string"
     },
     "tipoAlerta": {
@@ -7213,16 +7209,22 @@
    "type": "object",
    "properties": {
     "idCliente": {
-     "type": "string"
+     "type": "string",
+     "x-bson": "objectId",
+     "x-ref": "ClienteSchema"
     },
     "idsUsuarios": {
      "type": "array",
      "items": {
       "type": "string",
       "minLength": 1
-     }
+     },
+     "x-bson": "objectId",
+     "x-ref": "UsuarioSchema"
     },
     "idUsuario": {
+     "x-bson": "objectId",
+     "x-ref": "UsuarioSchema",
      "type": "string"
     },
     "fechaActualizacion": {
@@ -8062,7 +8064,9 @@
    "type": "object",
    "properties": {
     "idCliente": {
-     "type": "string"
+     "type": "string",
+     "x-bson": "objectId",
+     "x-ref": "ClienteSchema"
     },
     "codigo": {
      "type": "string",
@@ -8088,6 +8092,7 @@
      ]
     },
     "idAlerta": {
+     "x-bson": "objectId",
      "anyOf": [
       {
        "type": "string"
@@ -13038,16 +13043,22 @@
      "type": "string"
     },
     "idCliente": {
-     "type": "string"
+     "type": "string",
+     "x-bson": "objectId",
+     "x-ref": "ClienteSchema"
     },
     "idsUsuarios": {
      "type": "array",
      "items": {
       "type": "string",
       "minLength": 1
-     }
+     },
+     "x-bson": "objectId",
+     "x-ref": "UsuarioSchema"
     },
     "idUsuario": {
+     "x-bson": "objectId",
+     "x-ref": "UsuarioSchema",
      "type": "string"
     },
     "fechaActualizacion": {
@@ -13058,7 +13069,8 @@
     "idCliente",
     "idsUsuarios"
    ],
-   "additionalProperties": false
+   "additionalProperties": false,
+   "x-collection": "destinatarioslinepacks"
   },
   "DesvincularEntidadPuntoSchema": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -15854,7 +15866,9 @@
      "type": "string"
     },
     "idCliente": {
-     "type": "string"
+     "type": "string",
+     "x-bson": "objectId",
+     "x-ref": "ClienteSchema"
     },
     "codigo": {
      "type": "string",
@@ -15880,6 +15894,7 @@
      ]
     },
     "idAlerta": {
+     "x-bson": "objectId",
      "anyOf": [
       {
        "type": "string"
@@ -15900,7 +15915,8 @@
     "sentidoConfigurado",
     "desde"
    ],
-   "additionalProperties": false
+   "additionalProperties": false,
+   "x-collection": "estadoinversionlinepacks"
   },
   "EstadoOnPremiseSchema": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -21796,7 +21812,6 @@
      "type": "string"
     },
     "codigoTramoLinepack": {
-     "x-computed": true,
      "type": "string"
     },
     "idAlerta": {
@@ -31486,7 +31501,6 @@
      "type": "string"
     },
     "codigoTramoLinepack": {
-     "x-computed": true,
      "type": "string"
     },
     "numeroSerieCorrectora": {
@@ -32458,9 +32472,13 @@
      "items": {
       "type": "string",
       "minLength": 1
-     }
+     },
+     "x-bson": "objectId",
+     "x-ref": "UsuarioSchema"
     },
     "idUsuario": {
+     "x-bson": "objectId",
+     "x-ref": "UsuarioSchema",
      "type": "string"
     },
     "fechaActualizacion": {
@@ -33086,6 +33104,7 @@
      ]
     },
     "idAlerta": {
+     "x-bson": "objectId",
      "anyOf": [
       {
        "type": "string"
@@ -34390,7 +34409,6 @@
      "type": "string"
     },
     "codigoTramoLinepack": {
-     "x-computed": true,
      "type": "string"
     },
     "idAlerta": {
@@ -37563,7 +37581,9 @@
      "items": {
       "type": "string",
       "minLength": 1
-     }
+     },
+     "x-bson": "objectId",
+     "x-ref": "UsuarioSchema"
     }
    },
    "required": [

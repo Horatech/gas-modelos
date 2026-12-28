@@ -187,7 +187,7 @@ export const AlertaSchema = z
       .optional()
       .meta({ "x-bson": "objectId", "x-ref": "GatewayLorawanSchema" }),
     /** `codigo` del `TramoLinepack` (con `idCliente`), sólo en alertas de linepack. */
-    codigoTramoLinepack: z.string().optional().meta({ "x-computed": true }),
+    codigoTramoLinepack: z.string().optional(),
     numeroSerieCorrectora: z.string().nullable().optional(),
     fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
     // Virtuals

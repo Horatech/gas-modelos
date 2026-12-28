@@ -14,7 +14,7 @@ export const NotificacionSchema = z
     // a partir de una alerta; ausentes en las viejas.
     tipoAlerta: z.string().optional(),
     idPuntoMedicion: z.string().optional().meta({ "x-bson": "objectId" }),
-    codigoTramoLinepack: z.string().optional().meta({ "x-computed": true }),
+    codigoTramoLinepack: z.string().optional(),
     idAlerta: z.string().optional().meta({ "x-bson": "objectId" }),
     idCliente: z.string().optional().meta({ "x-bson": "objectId" }),
     origen: z.string().optional(),
