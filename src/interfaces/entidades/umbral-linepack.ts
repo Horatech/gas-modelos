@@ -10,6 +10,10 @@
  * virtuales no se guarda: gas-api-cliente lo calcula con la fórmula del nodo
  * sobre los límites de los nodos medidos.
  *
+ * Los tramos cargan sus límites por extremo (`ConfigTramoLinepack`, GPE-693);
+ * el juego del nodo es el valor por defecto de los extremos que no tienen uno
+ * ahí.
+ *
  * Cada nodo tiene dos juegos: el **por defecto** (`porDefecto`: el CSV inicial
  * o, más adelante, lo que publique el proveedor) y el **propio**
  * (`lo`/`lolo`/`hi`/`hihi`, lo que carga el administrador). Cada límite vale el
