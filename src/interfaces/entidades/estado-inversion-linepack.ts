@@ -29,32 +29,40 @@ export type SituacionInversionLinepack = z.infer<
   typeof SituacionInversionLinepackSchema
 >;
 
-export const EstadoInversionLinepackSchema = z.object({
-  _id: z.string().optional(),
-  idCliente: z.string(),
-  /** `codigo` del `TramoLinepack`: la clave con `idCliente`. */
-  codigo: z.string().min(1),
-  situacion: SituacionInversionLinepackSchema,
-  /**
-   * El configurado con el que se evaluó. Si cambió, el estado no vale: el
-   * detector vuelve a empezar sin avisar.
-   */
-  sentidoConfigurado: SentidoTramoLinepackSchema,
-  /** Desde cuándo está en esa situación (ISO). */
-  desde: z.string(),
-  /**
-   * Desde cuándo las lecturas contradicen la situación, todavía sin cumplir el
-   * tiempo configurado (ISO). `null`: no hay un cambio en curso.
-   */
-  cambioPendienteDesde: z.string().nullable().optional(),
-  /** La alerta abierta de la inversión, para cerrarla al volver. */
-  idAlerta: z.string().nullable().optional(),
-  /**
-   * Última evaluación con dato. Con un cambio en curso se escribe en cada
-   * vuelta: si quedó vieja (reinicio), el tiempo se cuenta de nuevo.
-   */
-  fechaActualizacion: z.string().optional(),
-});
+export const EstadoInversionLinepackSchema = z
+  .object({
+    _id: z.string().optional(),
+    idCliente: z
+      .string()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    /** `codigo` del `TramoLinepack`: la clave con `idCliente`. */
+    codigo: z.string().min(1),
+    situacion: SituacionInversionLinepackSchema,
+    /**
+     * El configurado con el que se evaluó. Si cambió, el estado no vale: el
+     * detector vuelve a empezar sin avisar.
+     */
+    sentidoConfigurado: SentidoTramoLinepackSchema,
+    /** Desde cuándo está en esa situación (ISO). */
+    desde: z.string(),
+    /**
+     * Desde cuándo las lecturas contradicen la situación, todavía sin cumplir el
+     * tiempo configurado (ISO). `null`: no hay un cambio en curso.
+     */
+    cambioPendienteDesde: z.string().nullable().optional(),
+    /** La alerta abierta de la inversión, para cerrarla al volver. */
+    idAlerta: z
+      .string()
+      .nullable()
+      .optional()
+      .meta({ "x-bson": "objectId" }),
+    /**
+     * Última evaluación con dato. Con un cambio en curso se escribe en cada
+     * vuelta: si quedó vieja (reinicio), el tiempo se cuenta de nuevo.
+     */
+    fechaActualizacion: z.string().optional(),
+  })
+  .meta({ "x-collection": "estadoinversionlinepacks" });
 export type IEstadoInversionLinepack = z.infer<
   typeof EstadoInversionLinepackSchema
 >;

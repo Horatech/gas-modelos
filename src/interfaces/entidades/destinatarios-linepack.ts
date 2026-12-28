@@ -7,7 +7,9 @@
 import { z } from "zod";
 
 const valores = {
-  idsUsuarios: z.array(z.string().min(1)),
+  idsUsuarios: z
+    .array(z.string().min(1))
+    .meta({ "x-bson": "objectId", "x-ref": "UsuarioSchema" }),
 };
 
 /** Lo que se carga: el body del `PUT`. */
@@ -16,15 +18,22 @@ export type IValoresDestinatariosLinepack = z.infer<
   typeof ValoresDestinatariosLinepackSchema
 >;
 
-export const DestinatariosLinepackSchema = z.object({
-  _id: z.string().optional(),
-  /** La clave: un documento por cliente. */
-  idCliente: z.string(),
-  ...valores,
-  /** Quién cargó el último cambio. */
-  idUsuario: z.string().optional(),
-  fechaActualizacion: z.string().optional(),
-});
+export const DestinatariosLinepackSchema = z
+  .object({
+    _id: z.string().optional(),
+    /** La clave: un documento por cliente. */
+    idCliente: z
+      .string()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    ...valores,
+    /** Quién cargó el último cambio. */
+    idUsuario: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "UsuarioSchema" }),
+    fechaActualizacion: z.string().optional(),
+  })
+  .meta({ "x-collection": "destinatarioslinepacks" });
 export type IDestinatariosLinepack = z.infer<
   typeof DestinatariosLinepackSchema
 >;

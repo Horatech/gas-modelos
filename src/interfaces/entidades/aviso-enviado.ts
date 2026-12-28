@@ -56,7 +56,7 @@ export const AvisoEnviadoSchema = z
     idUsuario: z.string().optional().meta({ "x-bson": "objectId" }),
     idAlerta: z.string().optional().meta({ "x-bson": "objectId" }),
     idPuntoMedicion: z.string().optional().meta({ "x-bson": "objectId" }),
-    codigoTramoLinepack: z.string().optional().meta({ "x-computed": true }),
+    codigoTramoLinepack: z.string().optional(),
     tipoAlerta: z.string().optional(),
     reglas: z.array(ReglaAvisoSchema).optional(),
     idTarea: z.string().optional().meta({ "x-bson": "objectId" }),
