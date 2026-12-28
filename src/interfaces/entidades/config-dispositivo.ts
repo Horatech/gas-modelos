@@ -123,16 +123,16 @@ export type IConfigDispositivoSml = z.infer<typeof ConfigDispositivoSmlSchema>;
 export const ConfigDispositivoSchema = z.object({
   _id: z.string().optional(),
   idCliente: z.string().optional(),
-  fechaCreacion: z.string().optional(),
-  fechaAplicacion: z.string().optional(),
+  fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+  fechaAplicacion: z.string().optional().meta({ "x-bson": "date" }),
   deveui: z.string().optional(),
   tag: z.string().optional(),
   tipo: TipoDispositivoGasSchema.optional(),
-  config: z.record(z.string(), z.any()).optional(),
+  config: z.record(z.string(), z.any()).optional().meta({ "x-bson": "mixed" }),
   // Virtuals
-  dispositivo: z.custom<IDispositivo>().optional(),
-  scada: z.custom<IScada>().optional(),
-});
+  dispositivo: z.custom<IDispositivo>().optional().meta({ "x-populate": { ref: "DispositivoSchema", localField: "deveui", foreignField: "deveui", justOne: true } }),
+  scada: z.custom<IScada>().optional().meta({ "x-populate": { ref: "ScadaSchema", localField: "tag", foreignField: "tag", justOne: true } }),
+}).meta({ "x-collection": "configdispositivos" });
 
 /**
  * Interface hand-written (mismo shape que el schema): parte del SCC de

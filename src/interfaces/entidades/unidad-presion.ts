@@ -12,24 +12,24 @@ import type { IDispositivo } from "./dispositivo";
 // CLAUDE.md, "De solo tipos a schemas Zod".
 export const UnidadPresionSchema = z.object({
   _id: z.string().optional(),
-  fechaCreacion: z.string().optional(),
+  fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
   modelo: z.string().optional(),
   numeroSerie: z.string().nullable().optional(),
   deveui: z.string().nullable().optional(),
-  fechaAsignacionDispositivo: z.string().nullable().optional(),
-  ultimoRegistro: z.custom<IReporte>().optional(),
-  ultimaAlerta: z.custom<IAlerta>().optional(),
+  fechaAsignacionDispositivo: z.string().nullable().optional().meta({ "x-bson": "date" }),
+  ultimoRegistro: z.custom<IReporte>().optional().meta({ "x-bson": "mixed" }),
+  ultimaAlerta: z.custom<IAlerta>().optional().meta({ "x-bson": "mixed" }),
   estadoActual: EstadoCorrectoraSchema.optional(),
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  idLocalidad: z.string().optional(),
+  idCliente: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+  idUnidadNegocio: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+  idCentroOperativo: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "CentroOperativoSchema" }),
+  idLocalidad: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "LocalidadSchema" }),
   // Populate
-  unidadNegocio: UnidadNegocioSchema.optional(),
-  centroOperativo: CentroOperativoSchema.optional(),
-  localidad: LocalidadSchema.optional(),
-  dispositivo: z.custom<IDispositivo>().optional(),
-});
+  unidadNegocio: UnidadNegocioSchema.optional().meta({ "x-populate": { ref: "UnidadNegocioSchema", localField: "idUnidadNegocio", foreignField: "_id", justOne: true } }),
+  centroOperativo: CentroOperativoSchema.optional().meta({ "x-populate": { ref: "CentroOperativoSchema", localField: "idCentroOperativo", foreignField: "_id", justOne: true } }),
+  localidad: LocalidadSchema.optional().meta({ "x-populate": { ref: "LocalidadSchema", localField: "idLocalidad", foreignField: "_id", justOne: true } }),
+  dispositivo: z.custom<IDispositivo>().optional().meta({ "x-populate": { ref: "DispositivoSchema", localField: "deveui", foreignField: "deveui", justOne: true } }),
+}).meta({ "x-collection": "unidadpresions" });
 
 /**
  * Interface hand-written (mismo shape que el schema): parte del SCC de

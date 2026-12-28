@@ -133,38 +133,38 @@ export type IEvaluacionTareaAsistente = z.infer<typeof EvaluacionTareaAsistenteS
 /** Sin refine: zod 4 no deja hacer `.omit` sobre un schema refinado. Las reglas por tipo están en `problemasTareaAsistente`. */
 export const TareaAsistenteSchema = z.object({
   _id: z.string().optional(),
-  idCliente: z.string(),
+  idCliente: z.string().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
   /** El dueño: a su nombre corre y a él le llegan los avisos. */
-  idUsuario: z.string(),
+  idUsuario: z.string().meta({ "x-bson": "objectId", "x-ref": "UsuarioSchema" }),
   tipo: TipoTareaAsistenteSchema,
   estado: EstadoTareaAsistenteSchema,
   /** Por qué pasó a `error` (o a `cancelada` por otro motivo que el usuario). */
   motivoEstado: z.string().optional(),
   /** La arma `describirTareaAsistente`, nunca el LLM. */
   descripcion: z.string(),
-  desde: z.string(),
-  hasta: z.string(),
-  variable: VariableTareaAsistenteSchema.optional(),
-  umbral: UmbralTareaAsistenteSchema.optional(),
-  reporte: ReporteTareaAsistenteSchema.optional(),
-  consulta: ConsultaTareaAsistenteSchema.optional(),
+  desde: z.string().meta({ "x-bson": "date" }),
+  hasta: z.string().meta({ "x-bson": "date" }),
+  variable: VariableTareaAsistenteSchema.optional().meta({ "x-bson": "mixed" }),
+  umbral: UmbralTareaAsistenteSchema.optional().meta({ "x-bson": "mixed" }),
+  reporte: ReporteTareaAsistenteSchema.optional().meta({ "x-bson": "mixed" }),
+  consulta: ConsultaTareaAsistenteSchema.optional().meta({ "x-bson": "mixed" }),
   /** La charla donde caen sus avisos. */
   idConversacion: z.string(),
-  origen: OrigenTareaAsistenteSchema,
+  origen: OrigenTareaAsistenteSchema.meta({ "x-bson": "mixed" }),
   // Del evaluador:
   /** `reporte` y `consulta`: cuándo toca la próxima. `umbral` se mira en cada vuelta. */
-  proximaEjecucion: z.string().optional(),
+  proximaEjecucion: z.string().optional().meta({ "x-bson": "date" }),
   /** `umbral`: si la condición se cumplía en la última evaluación; para la histéresis y para avisar sólo al entrar. */
   umbralCumplido: z.boolean().optional(),
   /** El último aviso de cruce; para el enfriamiento. */
-  ultimoDisparo: z.string().optional(),
-  ultimaEvaluacion: EvaluacionTareaAsistenteSchema.optional(),
+  ultimoDisparo: z.string().optional().meta({ "x-bson": "date" }),
+  ultimaEvaluacion: EvaluacionTareaAsistenteSchema.optional().meta({ "x-bson": "mixed" }),
   // Auditoría:
-  pausadaPor: z.string().optional(),
-  canceladaPor: z.string().optional(),
-  fechaCreacion: z.string().optional(),
-  fechaActualizacion: z.string().optional(),
-});
+  pausadaPor: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "UsuarioSchema" }),
+  canceladaPor: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "UsuarioSchema" }),
+  fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+  fechaActualizacion: z.string().optional().meta({ "x-bson": "date" }),
+}).meta({ "x-collection": "tareasAsistente" });
 export type ITareaAsistente = z.infer<typeof TareaAsistenteSchema>;
 
 export const CreateTareaAsistenteSchema = TareaAsistenteSchema.omit({ _id: true, fechaCreacion: true, fechaActualizacion: true });

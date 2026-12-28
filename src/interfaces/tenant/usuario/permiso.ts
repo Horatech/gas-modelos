@@ -49,10 +49,60 @@ export const PermisoSchema = z.object({
   idsAgrupaciones: z.array(z.string()).optional(),
   usaLlm: z.boolean().optional(),
   // Populate
-  unidadNegocios: z.array(UnidadNegocioSchema).optional(),
-  centroOperativos: z.array(CentroOperativoSchema).optional(),
-  localidades: z.array(LocalidadSchema).optional(),
-  cuencas: z.array(CuencaSchema).optional(),
-  agrupaciones: z.array(AgrupacionSchema).optional(),
+  unidadNegocios: z
+    .array(UnidadNegocioSchema)
+    .optional()
+    .meta({
+      "x-populate": {
+        ref: "UnidadNegocioSchema",
+        localField: "idsUnidadNegocios",
+        foreignField: "_id",
+        justOne: false,
+      },
+    }),
+  centroOperativos: z
+    .array(CentroOperativoSchema)
+    .optional()
+    .meta({
+      "x-populate": {
+        ref: "CentroOperativoSchema",
+        localField: "idsCentroOperativos",
+        foreignField: "_id",
+        justOne: false,
+      },
+    }),
+  localidades: z
+    .array(LocalidadSchema)
+    .optional()
+    .meta({
+      "x-populate": {
+        ref: "LocalidadSchema",
+        localField: "idsLocalidades",
+        foreignField: "_id",
+        justOne: false,
+      },
+    }),
+  cuencas: z
+    .array(CuencaSchema)
+    .optional()
+    .meta({
+      "x-populate": {
+        ref: "CuencaSchema",
+        localField: "idsCuencas",
+        foreignField: "_id",
+        justOne: false,
+      },
+    }),
+  agrupaciones: z
+    .array(AgrupacionSchema)
+    .optional()
+    .meta({
+      "x-populate": {
+        ref: "AgrupacionSchema",
+        localField: "idsAgrupaciones",
+        foreignField: "_id",
+        justOne: false,
+      },
+    }),
 });
 export type IPermiso = z.infer<typeof PermisoSchema>;

@@ -286,12 +286,12 @@ export type ITransicionOnPremise = z.infer<typeof TransicionOnPremiseSchema>;
 
 export const EstadoOnPremiseSchema = z.object({
   _id: z.string().optional(),
-  idCliente: z.string(),
-  enlace: EstadoComponenteEnlaceSchema.optional(),
-  integracionScada: EstadoComponenteIntegracionSchema.optional(),
-  historian: EstadoComponenteHistorianSchema.optional(),
+  idCliente: z.string().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+  enlace: EstadoComponenteEnlaceSchema.optional().meta({ "x-bson": "mixed" }),
+  integracionScada: EstadoComponenteIntegracionSchema.optional().meta({ "x-bson": "mixed" }),
+  historian: EstadoComponenteHistorianSchema.optional().meta({ "x-bson": "mixed" }),
   /** Últimas transiciones, la más reciente primero (acotado) */
-  transiciones: z.array(TransicionOnPremiseSchema).optional(),
-  fechaActualizacion: z.string().optional(),
-});
+  transiciones: z.array(TransicionOnPremiseSchema).optional().meta({ "x-bson": "mixed" }),
+  fechaActualizacion: z.string().optional().meta({ "x-bson": "date" }),
+}).meta({ "x-collection": "estadoonpremises" });
 export type IEstadoOnPremise = z.infer<typeof EstadoOnPremiseSchema>;

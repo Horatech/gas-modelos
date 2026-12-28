@@ -38,7 +38,7 @@ export type DivisionScada = z.infer<typeof DivisionScadaSchema>;
 // ver CLAUDE.md, "De solo tipos a schemas Zod".
 export const ScadaSchema = z.object({
   _id: z.string().optional(),
-  fechaCreacion: z.string().optional(),
+  fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
   nombre: z.string().optional(),
   tag: z.string().optional(),
   tipo: TipoScadaSchema.optional(),
@@ -46,8 +46,8 @@ export const ScadaSchema = z.object({
   unidad: z.string().optional(),
   booleano: z.boolean().optional(),
   booleanoValorAlarma: z.boolean().optional(),
-  ultimoRegistro: z.custom<IReporte>().optional(),
-  ultimaAlerta: z.custom<IAlerta>().optional(),
+  ultimoRegistro: z.custom<IReporte>().optional().meta({ "x-bson": "mixed" }),
+  ultimaAlerta: z.custom<IAlerta>().optional().meta({ "x-bson": "mixed" }),
   habilitado: z.boolean().optional(),
   /**
    * La variable se evalúa contra límites (HH/H/L/LL). Ausente = `true` (las variables anteriores a este campo se
@@ -62,17 +62,17 @@ export const ScadaSchema = z.object({
    */
   replicarEnIfix: z.boolean().optional(),
   estadoActual: EstadoCorrectoraSchema.optional(),
-  config: z.custom<IConfigDispositivoScada>().optional(),
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  idLocalidad: z.string().optional(),
+  config: z.custom<IConfigDispositivoScada>().optional().meta({ "x-bson": "mixed" }),
+  idCliente: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+  idUnidadNegocio: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+  idCentroOperativo: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "CentroOperativoSchema" }),
+  idLocalidad: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "LocalidadSchema" }),
   // Populate
-  cliente: ClienteSchema.optional(),
-  unidadNegocio: UnidadNegocioSchema.optional(),
-  centroOperativo: CentroOperativoSchema.optional(),
-  localidad: LocalidadSchema.optional(),
-});
+  cliente: ClienteSchema.optional().meta({ "x-populate": { ref: "ClienteSchema", localField: "idCliente", foreignField: "_id", justOne: true } }),
+  unidadNegocio: UnidadNegocioSchema.optional().meta({ "x-populate": { ref: "UnidadNegocioSchema", localField: "idUnidadNegocio", foreignField: "_id", justOne: true } }),
+  centroOperativo: CentroOperativoSchema.optional().meta({ "x-populate": { ref: "CentroOperativoSchema", localField: "idCentroOperativo", foreignField: "_id", justOne: true } }),
+  localidad: LocalidadSchema.optional().meta({ "x-populate": { ref: "LocalidadSchema", localField: "idLocalidad", foreignField: "_id", justOne: true } }),
+}).meta({ "x-collection": "scadas" });
 
 /**
  * Interface hand-written (mismo shape que el schema): parte del SCC de

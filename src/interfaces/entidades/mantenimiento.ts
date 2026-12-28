@@ -8,33 +8,112 @@ import { CorrectoraSchema } from "./correctora";
 import { DispositivoSchema } from "./dispositivo";
 import { LocalidadSchema } from "./localidad";
 
-export const MantenimientoSchema = z.object({
-  _id: z.string().optional(),
-  // Generado
-  fechaCreacion: z.string().optional(),
-  // Input
-  fecha: z.string().optional(),
-  descripcion: z.string().optional(),
-  tipo: z.string().optional(),
-  idAsignado: z.string().optional(),
-  // Tenancy
-  idCliente: z.string().optional(),
-  idUsuario: z.string().optional(),
-  idUnidadDeNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  idLocalidad: z.string().optional(),
-  idAgrupacion: z.string().optional(),
+export const MantenimientoSchema = z
+  .object({
+    _id: z.string().optional(),
+    // Generado
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+    // Input
+    fecha: z.string().optional().meta({ "x-bson": "date" }),
+    descripcion: z.string().optional(),
+    tipo: z.string().optional(),
+    idAsignado: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "CorrectoraSchema" }),
+    // Tenancy
+    idCliente: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    idUsuario: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "UsuarioSchema" }),
+    idUnidadDeNegocio: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+    idCentroOperativo: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "CentroOperativoSchema" }),
+    idLocalidad: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "LocalidadSchema" }),
+    idAgrupacion: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "AgrupacionSchema" }),
 
-  // Virtuals
-  correctora: CorrectoraSchema.optional(),
-  dispositivo: DispositivoSchema.optional(),
-  cliente: ClienteSchema.optional(),
-  usuario: UsuarioSchema.optional(),
-  unidadDeNegocio: UnidadNegocioSchema.optional(),
-  centroOperativo: CentroOperativoSchema.optional(),
-  localidad: LocalidadSchema.optional(),
-  agrupacion: AgrupacionSchema.optional(),
-});
+    // Virtuals
+    correctora: CorrectoraSchema.optional().meta({
+      "x-populate": {
+        ref: "CorrectoraSchema",
+        localField: "idAsignado",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    dispositivo: DispositivoSchema.optional().meta({
+      "x-populate": {
+        ref: "DispositivoSchema",
+        localField: "idAsignado",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    cliente: ClienteSchema.optional().meta({
+      "x-populate": {
+        ref: "ClienteSchema",
+        localField: "idCliente",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    usuario: UsuarioSchema.optional().meta({
+      "x-populate": {
+        ref: "UsuarioSchema",
+        localField: "idCliente",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    unidadDeNegocio: UnidadNegocioSchema.optional().meta({
+      "x-populate": {
+        ref: "UnidadNegocioSchema",
+        localField: "idUnidadDeNegocio",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    centroOperativo: CentroOperativoSchema.optional().meta({
+      "x-populate": {
+        ref: "CentroOperativoSchema",
+        localField: "idCentroOperativo",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    localidad: LocalidadSchema.optional().meta({
+      "x-populate": {
+        ref: "LocalidadSchema",
+        localField: "idLocalidad",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    agrupacion: AgrupacionSchema.optional().meta({
+      "x-populate": {
+        ref: "AgrupacionSchema",
+        localField: "idAgrupacion",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+  })
+  .meta({ "x-collection": "mantenimientos" });
 export type IMantenimiento = z.infer<typeof MantenimientoSchema>;
 
 // CREATE

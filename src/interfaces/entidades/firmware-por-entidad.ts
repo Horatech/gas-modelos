@@ -9,18 +9,18 @@ import {
 
 export const FirmwarePorEntidadSchema = z.object({
   _id: z.string().optional(),
-  idCliente: z.string().optional(),
-  idDispositivo: z.string().optional(),
-  idFirmware: z.string().optional(),
+  idCliente: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+  idDispositivo: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "DispositivoSchema" }),
+  idFirmware: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "FirmwareSchema" }),
   tipo: TipoDispositivoFirmwareSchema.optional(),
   versionHardware: VersionHardwareSchema.optional(),
-  fechaCreacion: z.string().optional(),
+  fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
   version: z.string().optional(),
   // Populate
-  cliente: ClienteSchema.optional(),
-  dispositivo: DispositivoSchema.optional(),
-  firmware: FirmwareSchema.optional(),
-});
+  cliente: ClienteSchema.optional().meta({ "x-populate": { ref: "ClienteSchema", localField: "idCliente", foreignField: "_id", justOne: true } }),
+  dispositivo: DispositivoSchema.optional().meta({ "x-populate": { ref: "DispositivoSchema", localField: "idDispositivo", foreignField: "_id", justOne: true } }),
+  firmware: FirmwareSchema.optional().meta({ "x-populate": { ref: "FirmwareSchema", localField: "idFirmware", foreignField: "_id", justOne: true } }),
+}).meta({ "x-collection": "firmwareporentidads" });
 export type IFirmwarePorEntidad = z.infer<typeof FirmwarePorEntidadSchema>;
 
 // CREATE / UPDATE

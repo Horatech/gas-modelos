@@ -24,30 +24,84 @@ import type { IRegistro } from "./registro";
 
 // Populates intra-SCC (IAlerta, IDispositivo, IRegistro) como z.custom: ver
 // CLAUDE.md, "De solo tipos a schemas Zod".
-export const CorrectoraSchema = z.object({
-  _id: z.string().optional(),
-  firmware: z.string().optional(),
-  numeroSerie: z.string().nullable().optional(),
-  deveui: z.string().nullable().optional(),
-  fechaAsignacionDispositivo: z.string().nullable().optional(),
-  modelo: ModeloCorrectoraSchema.optional(),
-  fechaCreacion: z.string().optional(),
-  bateria: z.number().optional(),
-  ultimoRegistro: z.custom<IRegistro>().optional(),
-  ultimaAlerta: z.custom<IAlerta>().optional(),
-  ultimaCromatografia: CromatografiaSchema.optional(),
-  fechaUltimaCromatografia: z.string().optional(),
-  estadoActual: EstadoCorrectoraSchema.optional(),
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  idLocalidad: z.string().optional(),
-  // Populate
-  unidadNegocio: UnidadNegocioSchema.optional(),
-  centroOperativo: CentroOperativoSchema.optional(),
-  localidad: LocalidadSchema.optional(),
-  dispositivo: z.custom<IDispositivo>().optional(),
-});
+export const CorrectoraSchema = z
+  .object({
+    _id: z.string().optional(),
+    firmware: z.string().optional(),
+    numeroSerie: z.string().nullable().optional(),
+    deveui: z.string().nullable().optional(),
+    fechaAsignacionDispositivo: z
+      .string()
+      .nullable()
+      .optional()
+      .meta({ "x-bson": "date" }),
+    modelo: ModeloCorrectoraSchema.optional(),
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+    bateria: z.number().optional(),
+    ultimoRegistro: z
+      .custom<IRegistro>()
+      .optional()
+      .meta({ "x-bson": "mixed" }),
+    ultimaAlerta: z.custom<IAlerta>().optional().meta({ "x-bson": "mixed" }),
+    ultimaCromatografia: CromatografiaSchema.optional().meta({
+      "x-bson": "mixed",
+    }),
+    fechaUltimaCromatografia: z.string().optional().meta({ "x-bson": "date" }),
+    estadoActual: EstadoCorrectoraSchema.optional(),
+    idCliente: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    idUnidadNegocio: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+    idCentroOperativo: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "CentroOperativoSchema" }),
+    idLocalidad: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "LocalidadSchema" }),
+    // Populate
+    unidadNegocio: UnidadNegocioSchema.optional().meta({
+      "x-populate": {
+        ref: "UnidadNegocioSchema",
+        localField: "idUnidadNegocio",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    centroOperativo: CentroOperativoSchema.optional().meta({
+      "x-populate": {
+        ref: "CentroOperativoSchema",
+        localField: "idCentroOperativo",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    localidad: LocalidadSchema.optional().meta({
+      "x-populate": {
+        ref: "LocalidadSchema",
+        localField: "idLocalidad",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    dispositivo: z
+      .custom<IDispositivo>()
+      .optional()
+      .meta({
+        "x-populate": {
+          ref: "DispositivoSchema",
+          localField: "deveui",
+          foreignField: "deveui",
+          justOne: true,
+        },
+      }),
+  })
+  .meta({ "x-collection": "correctoras" });
 
 /**
  * Interface hand-written (mismo shape que el schema): parte del SCC de

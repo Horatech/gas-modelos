@@ -6,14 +6,16 @@ export type TipoDispositivoFirmware = z.infer<typeof TipoDispositivoFirmwareSche
 export const VersionHardwareSchema = z.enum(["v1.0", "v1.1", "v2.0"]);
 export type VersionHardware = z.infer<typeof VersionHardwareSchema>;
 
-export const FirmwareSchema = z.object({
-  _id: z.string().optional(),
-  fechaCreacion: z.string().optional(),
-  version: z.string().optional(),
-  versionHardware: VersionHardwareSchema.optional(),
-  dispositivo: TipoDispositivoFirmwareSchema.optional(),
-  archivo: z.string().optional(),
-});
+export const FirmwareSchema = z
+  .object({
+    _id: z.string().optional(),
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+    version: z.string().optional(),
+    versionHardware: VersionHardwareSchema.optional(),
+    dispositivo: TipoDispositivoFirmwareSchema.optional(),
+    archivo: z.string().optional(),
+  })
+  .meta({ "x-collection": "firmwares" });
 export type IFirmware = z.infer<typeof FirmwareSchema>;
 
 // CREATE

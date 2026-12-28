@@ -24,7 +24,7 @@ export type EstadoCuentaCliente = z.infer<typeof EstadoCuentaClienteSchema>;
  */
 export const CuentaClienteSchema = z.object({
   _id: z.string().optional(),
-  fechaCreacion: z.string().optional(),
+  fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
   numeroCuenta: z.string().optional(),
   titular: z.string().optional(),
   codRegimen: z.number().optional(),
@@ -33,24 +33,24 @@ export const CuentaClienteSchema = z.object({
   baseConsumo: z.number().optional(),
   supTerreno: z.number().optional(),
   domicilio: z.string().optional(),
-  ubicacion: CoordenadasSchema.optional(),
+  ubicacion: CoordenadasSchema.optional().meta({ "x-bson": "mixed" }),
   provincia: z.string().optional(),
   departamento: z.string().optional(),
-  idLocalidad: z.string().optional(),
+  idLocalidad: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "LocalidadSchema" }),
   codigoExternoInmueble: z.string().optional(),
-  datosExternos: z.record(z.string(), z.any()).optional(),
+  datosExternos: z.record(z.string(), z.any()).optional().meta({ "x-bson": "mixed" }),
   estado: EstadoCuentaClienteSchema.optional(),
-  fechaBaja: z.string().nullable().optional(),
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
+  fechaBaja: z.string().nullable().optional().meta({ "x-bson": "date" }),
+  idCliente: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+  idUnidadNegocio: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+  idCentroOperativo: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "CentroOperativoSchema" }),
   division: DivisionSchema.optional(),
   // Virtuals
-  puntosMedicion: z.array(z.custom<IPuntoMedicion>()).optional(),
-  localidad: LocalidadSchema.optional(),
-  unidadNegocio: UnidadNegocioSchema.optional(),
-  centroOperativo: CentroOperativoSchema.optional(),
-});
+  puntosMedicion: z.array(z.custom<IPuntoMedicion>()).optional().meta({ "x-populate": { ref: "PuntoMedicionSchema", localField: "_id", foreignField: "idCuenta", justOne: false } }),
+  localidad: LocalidadSchema.optional().meta({ "x-populate": { ref: "LocalidadSchema", localField: "idLocalidad", foreignField: "_id", justOne: true } }),
+  unidadNegocio: UnidadNegocioSchema.optional().meta({ "x-populate": { ref: "UnidadNegocioSchema", localField: "idUnidadNegocio", foreignField: "_id", justOne: true } }),
+  centroOperativo: CentroOperativoSchema.optional().meta({ "x-populate": { ref: "CentroOperativoSchema", localField: "idCentroOperativo", foreignField: "_id", justOne: true } }),
+}).meta({ "x-collection": "cuentaclientes" });
 
 /**
  * Interface hand-written (mismo shape que el schema): parte del SCC de

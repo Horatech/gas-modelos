@@ -76,12 +76,12 @@ export type ISeriePreset = z.infer<typeof SeriePresetSchema>;
 
 export const GraficoPersonalizadoSchema = z.object({
   _id: z.string().optional(),
-  idUsuario: z.string(),
-  idCliente: z.string(),
+  idUsuario: z.string().meta({ "x-bson": "objectId" }),
+  idCliente: z.string().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
   nombre: z.string().trim().min(1).max(100),
   modo: z.enum(["vivo", "historico"]),
   duracion: DuracionGraficoSchema.optional(),
-  rango: z.object({ desde: z.string(), hasta: z.string() }).optional(),
+  rango: z.object({ desde: z.string(), hasta: z.string() }).optional().meta({ "x-bson": "mixed" }),
   vista: z.enum(["unico", "apilado"]),
   nombreMostrado: z.enum(["tag", "descripcion", "ambos"]),
   /**
@@ -93,10 +93,10 @@ export const GraficoPersonalizadoSchema = z.object({
   margenes: z.boolean().optional(),
   /** Dónde corta el día en los baldes diarios. Ausente = día gas. */
   corteDiario: CorteDiarioSchema.optional(),
-  series: z.array(SeriePresetSchema).max(MAX_SERIES_GRAFICO),
+  series: z.array(SeriePresetSchema).max(MAX_SERIES_GRAFICO).meta({ "x-bson": "mixed" }),
   fechaCreacion: z.string().optional(),
   fechaActualizacion: z.string().optional(),
-});
+}).meta({ "x-collection": "graficospersonalizados" });
 export type IGraficoPersonalizado = z.infer<typeof GraficoPersonalizadoSchema>;
 
 function ventanaValida(g: { modo?: string; duracion?: unknown; rango?: unknown }): boolean {

@@ -13,44 +13,66 @@ export const VolumenAcumuladoMesSchema = z.object({
 export type IVolumenAcumuladoMes = z.infer<typeof VolumenAcumuladoMesSchema>;
 
 // Schema principal del estado general de correctoras
-export const EstadoGeneralCorrectorasSchema = z.object({
-  _id: z.string().optional(),
+export const EstadoGeneralCorrectorasSchema = z
+  .object({
+    _id: z.string().optional(),
 
-  // Metadata
-  fechaCreacion: z.string(),
-  mes: z.number(),
-  anio: z.number(),
+    // Metadata
+    fechaCreacion: z.string().meta({ "x-bson": "date" }),
+    mes: z.number(),
+    anio: z.number(),
 
-  // Filtros aplicados (referencia a entidades)
-  idCliente: z.string().optional(),
-  idDispositivo: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  idLocalidad: z.string().optional(),
-  idPuntoMedicion: z.string().optional(),
+    // Filtros aplicados (referencia a entidades)
+    idCliente: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    idDispositivo: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "DispositivoSchema" }),
+    idUnidadNegocio: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+    idCentroOperativo: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "CentroOperativoSchema" }),
+    idLocalidad: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "LocalidadSchema" }),
+    idPuntoMedicion: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "PuntoMedicionSchema" }),
 
-  // Datos calculados
-  fechaDesdeMes: z.string(),
-  fechaHastaMes: z.string(),
-  volumenAcumuladoMes: VolumenAcumuladoMesSchema,
-  promedioPresionRedMes: z.number(),
-  promedioTemperaturaRedMes: z.number(),
-  cantidadCorrectoras: z.number(),
+    // Datos calculados
+    fechaDesdeMes: z.string(),
+    fechaHastaMes: z.string(),
+    volumenAcumuladoMes: VolumenAcumuladoMesSchema,
+    promedioPresionRedMes: z.number(),
+    promedioTemperaturaRedMes: z.number(),
+    cantidadCorrectoras: z.number(),
 
-  // Hash del query para identificar búsquedas duplicadas
-  queryHash: z.string().optional(),
-  // Fecha de última actualización del registro
-  fechaActualizacion: z.string().optional(),
-  estado: z.enum(["Recalcular", "Activo", "Error"]).optional(),
-  fechaRecalculo: z.string().optional(),
+    // Hash del query para identificar búsquedas duplicadas
+    queryHash: z.string().optional(),
+    // Fecha de última actualización del registro
+    fechaActualizacion: z.string().optional(),
+    estado: z.enum(["Recalcular", "Activo", "Error"]).optional(),
+    fechaRecalculo: z.string().optional(),
 
-  // Populate
-  puntoMedicion: PuntoMedicionSchema.optional(),
-  unidadNegocio: UnidadNegocioSchema.optional(),
-  centroOperativo: CentroOperativoSchema.optional(),
-  localidad: LocalidadSchema.optional(),
-  dispositivo: DispositivoSchema.optional(),
-});
+    // Populate
+    puntoMedicion: PuntoMedicionSchema.optional().meta({ "x-computed": true }),
+    unidadNegocio: UnidadNegocioSchema.optional().meta({ "x-computed": true }),
+    centroOperativo: CentroOperativoSchema.optional().meta({
+      "x-computed": true,
+    }),
+    localidad: LocalidadSchema.optional().meta({ "x-computed": true }),
+    dispositivo: DispositivoSchema.optional().meta({ "x-computed": true }),
+  })
+  .meta({ "x-collection": "estadogeneralcorrectoras" });
 export type IEstadoGeneralCorrectoras = z.infer<
   typeof EstadoGeneralCorrectorasSchema
 >;

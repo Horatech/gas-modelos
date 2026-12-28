@@ -120,56 +120,182 @@ export type IValoresAlerta = z.infer<typeof ValoresAlertaSchema>;
 // Populates intra-SCC (IPuntoMedicion, IUnidadPresion, ICorrectora, IScada,
 // IMedidorResidencial, IMedidorResidencialAgua, IMedidorElectrico) como
 // z.custom: ver CLAUDE.md, "De solo tipos a schemas Zod".
-export const AlertaSchema = z.object({
-  _id: z.string().optional(),
-  deveui: z.string().optional(),
-  tag: z.string().optional(),
-  deviceName: z.string().optional(),
-  firmwareNuc: z.string().optional(),
-  apiVersion: z.string().optional(),
-  numeroAlerta: z.number().optional(),
-  timestamp: z.string().optional(),
-  mensaje: z.string().optional(),
-  estado: EstadoAlertaSchema.optional(),
-  tipo: TipoAlertaSchema.optional(),
-  fechaCierre: z.string().optional(),
-  division: DivisionSchema.optional(),
-  valores: ValoresAlertaSchema.optional(),
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  idLocalidad: z.string().optional(),
-  idPuntoMedicion: z.string().optional(),
-  idUnidadPresion: z.string().optional(),
-  idCorrectora: z.string().optional(),
-  idMedidorResidencial: z.string().optional(),
-  idMedidorResidencialAgua: z.string().optional(),
-  idMedidorElectrico: z.string().optional(),
-  idScada: z.string().optional(),
-  idDispositivoExternoNuc: z.string().optional(),
-  idEstacionBombeo: z.string().optional(),
-  /** Bomba de la estación (`IBomba._id`) a la que se refiere la alerta, si aplica. */
-  idBomba: z.string().optional(),
-  /** `_id` del GatewayLorawan, sólo en alertas de tipo "Gateway sin reportar" */
-  idGatewayLorawan: z.string().optional(),
-  /** `codigo` del `TramoLinepack` (con `idCliente`), sólo en alertas de linepack. */
-  codigoTramoLinepack: z.string().optional(),
-  numeroSerieCorrectora: z.string().nullable().optional(),
-  fechaCreacion: z.string().optional(),
-  // Virtuals
-  cliente: ClienteSchema.optional(),
-  gatewayLorawan: GatewayLorawanSchema.optional(),
-  unidadNegocio: UnidadNegocioSchema.optional(),
-  centroOperativo: CentroOperativoSchema.optional(),
-  localidad: LocalidadSchema.optional(),
-  puntoMedicion: z.custom<IPuntoMedicion>().optional(),
-  unidadPresion: z.custom<IUnidadPresion>().optional(),
-  correctora: z.custom<ICorrectora>().optional(),
-  scada: z.custom<IScada>().optional(),
-  medidorResidencial: z.custom<IMedidorResidencial>().optional(),
-  medidorResidencialAgua: z.custom<IMedidorResidencialAgua>().optional(),
-  medidorElectrico: z.custom<IMedidorElectrico>().optional(),
-});
+export const AlertaSchema = z
+  .object({
+    _id: z.string().optional(),
+    deveui: z.string().optional(),
+    tag: z.string().optional(),
+    deviceName: z.string().optional(),
+    firmwareNuc: z.string().optional(),
+    apiVersion: z.string().optional(),
+    numeroAlerta: z.number().optional(),
+    timestamp: z.string().optional().meta({ "x-bson": "date" }),
+    mensaje: z.string().optional(),
+    estado: EstadoAlertaSchema.optional(),
+    tipo: TipoAlertaSchema.optional(),
+    fechaCierre: z.string().optional().meta({ "x-bson": "date" }),
+    division: DivisionSchema.optional(),
+    valores: ValoresAlertaSchema.optional().meta({ "x-bson": "mixed" }),
+    idCliente: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    idUnidadNegocio: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+    idCentroOperativo: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "CentroOperativoSchema" }),
+    idLocalidad: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "LocalidadSchema" }),
+    idPuntoMedicion: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "PuntoMedicionSchema" }),
+    idUnidadPresion: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "UnidadPresionSchema" }),
+    idCorrectora: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "CorrectoraSchema" }),
+    idMedidorResidencial: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "MedidorResidencialSchema" }),
+    idMedidorResidencialAgua: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "MedidorResidencialAguaSchema" }),
+    idMedidorElectrico: z.string().optional().meta({ "x-computed": true }),
+    idScada: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "ScadaSchema" }),
+    idDispositivoExternoNuc: z.string().optional().meta({ "x-computed": true }),
+    idEstacionBombeo: z.string().optional().meta({ "x-bson": "objectId" }),
+    /** Bomba de la estación (`IBomba._id`) a la que se refiere la alerta, si aplica. */
+    idBomba: z.string().optional().meta({ "x-bson": "objectId" }),
+    /** `_id` del GatewayLorawan, sólo en alertas de tipo "Gateway sin reportar" */
+    idGatewayLorawan: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "GatewayLorawanSchema" }),
+    /** `codigo` del `TramoLinepack` (con `idCliente`), sólo en alertas de linepack. */
+    codigoTramoLinepack: z.string().optional().meta({ "x-computed": true }),
+    numeroSerieCorrectora: z.string().nullable().optional(),
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+    // Virtuals
+    cliente: ClienteSchema.optional().meta({
+      "x-populate": {
+        ref: "ClienteSchema",
+        localField: "idCliente",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    gatewayLorawan: GatewayLorawanSchema.optional().meta({
+      "x-populate": {
+        ref: "GatewayLorawanSchema",
+        localField: "idGatewayLorawan",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    unidadNegocio: UnidadNegocioSchema.optional().meta({
+      "x-populate": {
+        ref: "UnidadNegocioSchema",
+        localField: "idUnidadNegocio",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    centroOperativo: CentroOperativoSchema.optional().meta({
+      "x-populate": {
+        ref: "CentroOperativoSchema",
+        localField: "idCentroOperativo",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    localidad: LocalidadSchema.optional().meta({ "x-computed": true }),
+    puntoMedicion: z
+      .custom<IPuntoMedicion>()
+      .optional()
+      .meta({
+        "x-populate": {
+          ref: "PuntoMedicionSchema",
+          localField: "idPuntoMedicion",
+          foreignField: "_id",
+          justOne: true,
+        },
+      }),
+    unidadPresion: z
+      .custom<IUnidadPresion>()
+      .optional()
+      .meta({
+        "x-populate": {
+          ref: "UnidadPresionSchema",
+          localField: "idUnidadPresion",
+          foreignField: "_id",
+          justOne: true,
+        },
+      }),
+    correctora: z
+      .custom<ICorrectora>()
+      .optional()
+      .meta({
+        "x-populate": {
+          ref: "CorrectoraSchema",
+          localField: "idCorrectora",
+          foreignField: "_id",
+          justOne: true,
+        },
+      }),
+    scada: z
+      .custom<IScada>()
+      .optional()
+      .meta({
+        "x-populate": {
+          ref: "ScadaSchema",
+          localField: "idScada",
+          foreignField: "_id",
+          justOne: true,
+        },
+      }),
+    medidorResidencial: z
+      .custom<IMedidorResidencial>()
+      .optional()
+      .meta({
+        "x-populate": {
+          ref: "MedidorResidencialSchema",
+          localField: "idMedidorResidencial",
+          foreignField: "_id",
+          justOne: true,
+        },
+      }),
+    medidorResidencialAgua: z
+      .custom<IMedidorResidencialAgua>()
+      .optional()
+      .meta({
+        "x-populate": {
+          ref: "MedidorResidencialAguaSchema",
+          localField: "idMedidorResidencialAgua",
+          foreignField: "_id",
+          justOne: true,
+        },
+      }),
+    medidorElectrico: z
+      .custom<IMedidorElectrico>()
+      .optional()
+      .meta({ "x-computed": true }),
+  })
+  .meta({ "x-collection": "alertas" });
 
 /**
  * Interface hand-written (mismo shape que el schema): parte del SCC de

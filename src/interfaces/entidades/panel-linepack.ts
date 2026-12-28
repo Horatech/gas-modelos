@@ -71,17 +71,17 @@ export type OrigenPanelLinepack = z.infer<typeof OrigenPanelLinepackSchema>;
 export const PanelLinepackSchema = z.object({
   _id: z.string().optional(),
   /** Clave única. */
-  idCliente: z.string(),
-  sistemas: z.array(SistemaPanelLinepackSchema),
+  idCliente: z.string().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+  sistemas: z.array(SistemaPanelLinepackSchema).meta({ "x-bson": "mixed" }),
   /** `oh` mientras sea lo importado; `manual` desde el primer reordenamiento a mano. */
   origen: OrigenPanelLinepackSchema,
   /** De qué `config.json` del OH salió. */
   fuenteOh: z
     .object({ version: z.string().optional(), fecha: z.string().optional() })
-    .optional(),
-  idUsuario: z.string().optional(),
+    .optional().meta({ "x-bson": "mixed" }),
+  idUsuario: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "UsuarioSchema" }),
   fechaActualizacion: z.string().optional(),
-});
+}).meta({ "x-collection": "panellinepacks" });
 export type IPanelLinepack = z.infer<typeof PanelLinepackSchema>;
 
 export const CreatePanelLinepackSchema = PanelLinepackSchema.omit({

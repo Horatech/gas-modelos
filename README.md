@@ -83,11 +83,11 @@ TipoDispositivoGasSchema.options; // ['NUC', 'SML', ...]
 
 ```bash
 npm run build
-npm run gen:json-schema            # dist/json-schema/<Name>.json + index.json
-npm run gen:json-schema -- --only=Dispositivo --verbose
+npm run gen:json-schema            # dist/json-schema/index.json, un solo bundle con $ref compartidos
+npm run gen:bundle-go              # lo copia a go/esquema/bundle.json (commiteado)
 ```
 
-Usa `z.toJSONSchema(schema, { target: 'openapi-3.0' })` nativo de Zod v4, sin librerías extra. Para Swagger en las APIs NestJS se puede usar `nestjs-zod` (`createZodDto(CreateDispositivoSchema)`).
+Usa `z.toJSONSchema` nativo de Zod v4, sin librerías extra. Ya no se emite un archivo por schema ni existe `--only`: con `$ref` compartidos quedarían referencias colgantes. Módulo Go y anotaciones: `CLAUDE.md`. Para Swagger en las APIs NestJS se puede usar `nestjs-zod` (`createZodDto(CreateDispositivoSchema)`).
 
 ## Pasaje a producción (migración Zod)
 

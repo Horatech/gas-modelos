@@ -78,40 +78,76 @@ export const VientoSchema = z.object({
 });
 export type IViento = z.infer<typeof VientoSchema>;
 
-export const RegistroClimaSchema = z.object({
-  _id: z.string().optional(),
+export const RegistroClimaSchema = z
+  .object({
+    _id: z.string().optional(),
 
-  timestamp: z.string().optional(), // ISO UTC — instante del dato (o dia objetivo para PRONOSTICO/CLIMATOLOGIA)
-  tipo: TipoDatoClimaSchema.optional(),
-  granularidad: GranularidadClimaSchema.optional(), // resolucion temporal (ver type)
-  fuente: FuenteClimaSchema.optional(),
+    timestamp: z.string().optional().meta({ "x-bson": "date" }), // ISO UTC — instante del dato (o dia objetivo para PRONOSTICO/CLIMATOLOGIA)
+    tipo: TipoDatoClimaSchema.optional(),
+    granularidad: GranularidadClimaSchema.optional(), // resolucion temporal (ver type)
+    fuente: FuenteClimaSchema.optional(),
 
-  // Variables canonicas (normalizadas por gas-api-clima)
-  temperatura: z.number().optional(), // °C
-  temperaturaMin: z.number().optional(), // °C — agregados diarios / pronostico
-  temperaturaMax: z.number().optional(), // °C
-  sensacionTermica: z.number().optional(), // °C — temperatura aparente (viento/humedad); driver de consumo
-  viento: VientoSchema.optional(),
-  radiacion: z.number().optional(), // W/m2 — relevante para agua
-  humedad: z.number().optional(), // % — opcional
-  presionAtmosferica: z.number().optional(), // hPa — opcional
+    // Variables canonicas (normalizadas por gas-api-clima)
+    temperatura: z.number().optional(), // °C
+    temperaturaMin: z.number().optional(), // °C — agregados diarios / pronostico
+    temperaturaMax: z.number().optional(), // °C
+    sensacionTermica: z.number().optional(), // °C — temperatura aparente (viento/humedad); driver de consumo
+    viento: VientoSchema.optional().meta({ "x-bson": "mixed" }),
+    radiacion: z.number().optional(), // W/m2 — relevante para agua
+    humedad: z.number().optional(), // % — opcional
+    presionAtmosferica: z.number().optional(), // hPa — opcional
 
-  ubicacion: CoordenadasSchema.optional(), // centroide consultado (el de la Localidad)
+    ubicacion: CoordenadasSchema.optional().meta({ "x-bson": "mixed" }), // centroide consultado (el de la Localidad)
 
-  //
-  idLocalidad: z.string().optional(),
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  //
-  fechaCreacion: z.string().optional(),
+    //
+    idLocalidad: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "LocalidadSchema" }),
+    idCliente: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    idUnidadNegocio: z.string().optional(),
+    idCentroOperativo: z.string().optional(),
+    //
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
 
-  // Virtuals
-  localidad: LocalidadSchema.optional(),
-  cliente: ClienteSchema.optional(),
-  unidadNegocio: UnidadNegocioSchema.optional(),
-  centroOperativo: CentroOperativoSchema.optional(),
-});
+    // Virtuals
+    localidad: LocalidadSchema.optional().meta({
+      "x-populate": {
+        ref: "LocalidadSchema",
+        localField: "idLocalidad",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    cliente: ClienteSchema.optional().meta({
+      "x-populate": {
+        ref: "ClienteSchema",
+        localField: "idCliente",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    unidadNegocio: UnidadNegocioSchema.optional().meta({
+      "x-populate": {
+        ref: "UnidadNegocioSchema",
+        localField: "idUnidadNegocio",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    centroOperativo: CentroOperativoSchema.optional().meta({
+      "x-populate": {
+        ref: "CentroOperativoSchema",
+        localField: "idCentroOperativo",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+  })
+  .meta({ "x-collection": "registroclimas" });
 export type IRegistroClima = z.infer<typeof RegistroClimaSchema>;
 
 ////// CREATE

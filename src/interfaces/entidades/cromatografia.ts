@@ -21,22 +21,57 @@ export const ElementosSchema = z.object({
 });
 export type IElementos = z.infer<typeof ElementosSchema>;
 
-export const CromatografiaSchema = z.object({
-  _id: z.string().optional(),
-  idUsuario: z.string().optional(),
-  idCuenca: z.string().optional(),
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  fechaAplicacion: z.string().optional(),
-  fechaVencimiento: z.string().optional(),
-  elementos: ElementosSchema.optional(),
-  //
-  fechaCreacion: z.string().optional(),
-  // Virtual
-  cuenca: CuencaSchema.optional(),
-  unidadNegocio: UnidadNegocioSchema.optional(),
-  usuario: UsuarioSchema.optional(),
-});
+export const CromatografiaSchema = z
+  .object({
+    _id: z.string().optional(),
+    idUsuario: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "UsuarioSchema" }),
+    idCuenca: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "CuencaSchema" }),
+    idCliente: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    idUnidadNegocio: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+    fechaAplicacion: z.string().optional().meta({ "x-bson": "date" }),
+    fechaVencimiento: z.string().optional().meta({ "x-bson": "date" }),
+    elementos: ElementosSchema.optional().meta({ "x-bson": "mixed" }),
+    //
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+    // Virtual
+    cuenca: CuencaSchema.optional().meta({
+      "x-populate": {
+        ref: "CuencaSchema",
+        localField: "idCuenca",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    unidadNegocio: UnidadNegocioSchema.optional().meta({
+      "x-populate": {
+        ref: "UnidadNegocioSchema",
+        localField: "idUnidadNegocio",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    usuario: UsuarioSchema.optional().meta({
+      "x-populate": {
+        ref: "UsuarioSchema",
+        localField: "idUsuario",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+  })
+  .meta({ "x-collection": "cromatografias" });
 export type ICromatografia = z.infer<typeof CromatografiaSchema>;
 
 const omitir = {

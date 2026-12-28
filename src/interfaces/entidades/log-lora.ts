@@ -11,23 +11,28 @@ export const TipoEventoLoraSchema = z.enum([
 ]);
 export type TipoEventoLora = z.infer<typeof TipoEventoLoraSchema>;
 
-export const LogLoraSchema = z.object({
-  _id: z.string().optional(),
-  deveui: z.string().optional(),
-  deviceName: z.string().optional(),
-  fuente: TipoLoraServerSchema.optional(),
-  tipoEvento: TipoEventoLoraSchema.optional(),
-  body: z.record(z.string(), z.any()).optional(),
-  fecha: z.string().optional(),
-  dispositivoEncontrado: z.boolean().optional(),
-  tipoDispositivo: z.string().optional(),
-  reenviado: z.boolean().optional(),
-  descartado: z.boolean().optional(),
-  motivoDescarte: z.string().optional(),
-  codigoRespuesta: z.number().optional(),
-  tiempoRespuesta: z.number().optional(),
-  respuesta: z.record(z.string(), z.any()).optional(),
-});
+export const LogLoraSchema = z
+  .object({
+    _id: z.string().optional(),
+    deveui: z.string().optional(),
+    deviceName: z.string().optional(),
+    fuente: TipoLoraServerSchema.optional(),
+    tipoEvento: TipoEventoLoraSchema.optional(),
+    body: z.record(z.string(), z.any()).optional().meta({ "x-bson": "mixed" }),
+    fecha: z.string().optional().meta({ "x-bson": "date" }),
+    dispositivoEncontrado: z.boolean().optional(),
+    tipoDispositivo: z.string().optional(),
+    reenviado: z.boolean().optional(),
+    descartado: z.boolean().optional(),
+    motivoDescarte: z.string().optional(),
+    codigoRespuesta: z.number().optional(),
+    tiempoRespuesta: z.number().optional(),
+    respuesta: z
+      .record(z.string(), z.any())
+      .optional()
+      .meta({ "x-bson": "mixed" }),
+  })
+  .meta({ "x-collection": "logloras" });
 export type ILogLora = z.infer<typeof LogLoraSchema>;
 
 ////// CREATE

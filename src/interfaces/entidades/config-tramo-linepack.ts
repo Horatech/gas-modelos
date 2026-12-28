@@ -99,16 +99,23 @@ export type IValoresConfigTramoLinepack = z.infer<
   typeof ValoresConfigTramoLinepackSchema
 >;
 
-export const ConfigTramoLinepackSchema = z.object({
-  _id: z.string().optional(),
-  idCliente: z.string(),
-  /** `codigo` del `TramoLinepack` (`088-001-A`): la clave con `idCliente`. */
-  codigo: z.string().min(1),
-  ...valores,
-  /** Quién cargó el último cambio. */
-  idUsuario: z.string().optional(),
-  fechaActualizacion: z.string().optional(),
-});
+export const ConfigTramoLinepackSchema = z
+  .object({
+    _id: z.string().optional(),
+    idCliente: z
+      .string()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    /** `codigo` del `TramoLinepack` (`088-001-A`): la clave con `idCliente`. */
+    codigo: z.string().min(1),
+    ...valores,
+    /** Quién cargó el último cambio. */
+    idUsuario: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "UsuarioSchema" }),
+    fechaActualizacion: z.string().optional(),
+  })
+  .meta({ "x-collection": "configtramolinepacks" });
 export type IConfigTramoLinepack = z.infer<typeof ConfigTramoLinepackSchema>;
 
 export const CreateConfigTramoLinepackSchema = ConfigTramoLinepackSchema.omit({

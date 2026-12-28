@@ -90,25 +90,36 @@ export const OrigenEnlaceSchema = z.enum([
 ]);
 export type OrigenEnlace = z.infer<typeof OrigenEnlaceSchema>;
 
-export const EnlaceRedSchema = z.object({
-  _id: z.string().optional(),
-  /** `desde` alimenta a `hasta`. Si `sentido` es bidireccional, en ambos sentidos. */
-  idPuntoDesde: z.string(),
-  idPuntoHasta: z.string(),
-  sentido: SentidoEnlaceSchema,
-  /** Tiene que coincidir con el de los dos puntos. Lo valida el backend. */
-  commodity: CommoditySchema,
-  estado: EstadoEnlaceSchema.optional(),
-  // ── Trazabilidad, igual que la clasificación: de dónde salió y con qué confianza
-  origen: OrigenEnlaceSchema,
-  confianza: ConfianzaClasificacionSchema.optional(),
-  idUsuario: z.string().optional(),
-  fechaCreacion: z.string().optional(),
-  notas: z.string().optional(),
-  // Tenancy
-  idCliente: z.string(),
-  idUnidadNegocio: z.string().optional(),
-});
+export const EnlaceRedSchema = z
+  .object({
+    _id: z.string().optional(),
+    /** `desde` alimenta a `hasta`. Si `sentido` es bidireccional, en ambos sentidos. */
+    idPuntoDesde: z
+      .string()
+      .meta({ "x-bson": "objectId", "x-ref": "PuntoMedicionSchema" }),
+    idPuntoHasta: z
+      .string()
+      .meta({ "x-bson": "objectId", "x-ref": "PuntoMedicionSchema" }),
+    sentido: SentidoEnlaceSchema,
+    /** Tiene que coincidir con el de los dos puntos. Lo valida el backend. */
+    commodity: CommoditySchema,
+    estado: EstadoEnlaceSchema.optional().meta({ "x-bson": "mixed" }),
+    // ── Trazabilidad, igual que la clasificación: de dónde salió y con qué confianza
+    origen: OrigenEnlaceSchema,
+    confianza: ConfianzaClasificacionSchema.optional(),
+    idUsuario: z.string().optional(),
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+    notas: z.string().optional(),
+    // Tenancy
+    idCliente: z
+      .string()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    idUnidadNegocio: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+  })
+  .meta({ "x-collection": "enlacereds" });
 export type IEnlaceRed = z.infer<typeof EnlaceRedSchema>;
 
 const omitir = { _id: true } as const;

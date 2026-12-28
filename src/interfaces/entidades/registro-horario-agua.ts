@@ -28,41 +28,121 @@ import { MedidorResidencialAguaSchema } from "./medidor-residencial-agua";
  * Colección genérica de agua (no atada a UWM-NB): cualquier device de agua residencial
  * con buffer horario puede escribir acá; el vínculo es por `deveui` + `idMedidorResidencialAgua`.
  */
-export const RegistroHorarioAguaSchema = z.object({
-  _id: z.string().optional(),
-  timestamp: z.string().optional(), // ISO, hora en punto (cierre de la hora)
-  //
-  volumenM3: z.number().optional(), // odómetro TOTAL de esa hora (m³)
-  consumoParcial: z.number().optional(), // delta respecto del registro previo (m³)
-  //
-  deveui: z.string().optional(),
-  deviceName: z.string().optional(),
-  meterId: z.string().optional(),
-  //
-  idMedidorResidencialAgua: z.string().optional(),
-  idPuntoMedicion: z.string().optional(),
-  //
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  idLocalidad: z.string().optional(),
-  idCuenca: z.string().optional(),
-  idsGrupos: z.array(z.string()).optional(),
-  idsAgrupaciones: z.array(z.string()).optional(),
-  //
-  fechaCreacion: z.string().optional(),
+export const RegistroHorarioAguaSchema = z
+  .object({
+    _id: z.string().optional(),
+    timestamp: z.string().optional().meta({ "x-bson": "date" }), // ISO, hora en punto (cierre de la hora)
+    //
+    volumenM3: z.number().optional(), // odómetro TOTAL de esa hora (m³)
+    consumoParcial: z.number().optional(), // delta respecto del registro previo (m³)
+    //
+    deveui: z.string().optional(),
+    deviceName: z.string().optional(),
+    meterId: z.string().optional(),
+    //
+    idMedidorResidencialAgua: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "MedidorResidencialAguaSchema" }),
+    idPuntoMedicion: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "PuntoMedicionSchema" }),
+    //
+    idCliente: z
+      .string()
+      .optional()
+      .meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    idUnidadNegocio: z.string().optional(),
+    idCentroOperativo: z.string().optional(),
+    idLocalidad: z.string().optional(),
+    idCuenca: z.string().optional(),
+    idsGrupos: z.array(z.string()).optional(),
+    idsAgrupaciones: z.array(z.string()).optional(),
+    //
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
 
-  // Virtuals
-  cliente: ClienteSchema.optional(),
-  unidadNegocio: UnidadNegocioSchema.optional(),
-  centroOperativo: CentroOperativoSchema.optional(),
-  localidad: LocalidadSchema.optional(),
-  cuenca: CuencaSchema.optional(),
-  puntoMedicion: PuntoMedicionSchema.optional(),
-  medidorResidencialAgua: MedidorResidencialAguaSchema.optional(),
-  grupos: z.array(GrupoSchema).optional(),
-  agrupaciones: z.array(AgrupacionSchema).optional(),
-});
+    // Virtuals
+    cliente: ClienteSchema.optional().meta({
+      "x-populate": {
+        ref: "ClienteSchema",
+        localField: "idCliente",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    unidadNegocio: UnidadNegocioSchema.optional().meta({
+      "x-populate": {
+        ref: "UnidadNegocioSchema",
+        localField: "idUnidadNegocio",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    centroOperativo: CentroOperativoSchema.optional().meta({
+      "x-populate": {
+        ref: "CentroOperativoSchema",
+        localField: "idCentroOperativo",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    localidad: LocalidadSchema.optional().meta({
+      "x-populate": {
+        ref: "LocalidadSchema",
+        localField: "idLocalidad",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    cuenca: CuencaSchema.optional().meta({
+      "x-populate": {
+        ref: "CuencaSchema",
+        localField: "idCuenca",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    puntoMedicion: PuntoMedicionSchema.optional().meta({
+      "x-populate": {
+        ref: "PuntoMedicionSchema",
+        localField: "idPuntoMedicion",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    medidorResidencialAgua: MedidorResidencialAguaSchema.optional().meta({
+      "x-populate": {
+        ref: "MedidorResidencialAguaSchema",
+        localField: "idMedidorResidencialAgua",
+        foreignField: "_id",
+        justOne: true,
+      },
+    }),
+    grupos: z
+      .array(GrupoSchema)
+      .optional()
+      .meta({
+        "x-populate": {
+          ref: "GrupoSchema",
+          localField: "idsGrupos",
+          foreignField: "_id",
+          justOne: false,
+        },
+      }),
+    agrupaciones: z
+      .array(AgrupacionSchema)
+      .optional()
+      .meta({
+        "x-populate": {
+          ref: "AgrupacionSchema",
+          localField: "idsAgrupaciones",
+          foreignField: "_id",
+          justOne: false,
+        },
+      }),
+  })
+  .meta({ "x-collection": "registrohorarioaguas" });
 export type IRegistroHorarioAgua = z.infer<typeof RegistroHorarioAguaSchema>;
 
 ////// CREATE

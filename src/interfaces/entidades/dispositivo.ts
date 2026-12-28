@@ -22,21 +22,21 @@ export type TipoConectividad = z.infer<typeof TipoConectividadSchema>;
 export const DispositivoSchema = z.object({
   // Info autogenerada
   _id: z.string().optional(),
-  fechaCreacion: z.string().optional(),
+  fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
   // Tenant
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  idLocalidad: z.string().optional(),
+  idCliente: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+  idUnidadNegocio: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+  idCentroOperativo: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "CentroOperativoSchema" }),
+  idLocalidad: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "LocalidadSchema" }),
   // Info de carga
   deveui: z.string().optional(),
   deviceName: z.string().optional(),
   appkey: z.string().optional(),
   conectividad: TipoConectividadSchema.optional(),
-  idLote: z.string().optional(),
+  idLote: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "LoteDispositivoSchema" }),
   tipoDispositivo: TipoDispositivoGasSchema.optional(),
   // Solo con conectividad Lora
-  idLoraServer: z.string().optional(),
+  idLoraServer: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "LoraServerSchema" }),
   // Info de comunicacion
   /** @deprecated sin escritor en LoRa: usar `ultimaRecepcion.maxSnr` */
   snr: z.number().optional(),
@@ -46,32 +46,32 @@ export const DispositivoSchema = z.object({
   adr: z.boolean().optional(),
   /** @deprecated sin escritor: usar `ultimaRecepcion.dr` */
   dr: z.number().optional(),
-  fechaUltimaComunicacion: z.string().optional(),
+  fechaUltimaComunicacion: z.string().optional().meta({ "x-bson": "date" }),
   /**
    * Estado del enlace en el último uplink recibido, con el detalle por gateway.
    * Lo escribe gas-entrada-lora (único punto por donde pasan todos los uplinks
    * LoRa de los tres network servers). Sólo dispositivos con conectividad LORA.
    */
-  ultimaRecepcion: UltimaRecepcionSchema.optional(),
+  ultimaRecepcion: UltimaRecepcionSchema.optional().meta({ "x-bson": "mixed" }),
   // Otra info
   firmware: z.string().optional(),
   // NUC: mismos valores que los binarios de firmware. Sólo v2.0 tiene I/O digital.
   versionHardware: VersionHardwareSchema.optional(),
   serieTransmisor: z.string().optional(), // serie del transmisor (integración externa, p. ej. TNS_NRO_SERIE)
   codigoExternoTransmisor: z.string().optional(), // TNS_ID del sistema externo (idempotencia de la ingesta)
-  ubicacion: CoordenadasSchema.optional(),
+  ubicacion: CoordenadasSchema.optional().meta({ "x-bson": "mixed" }),
   // Info especifica de cada tipo de dispositivo
-  config: z.record(z.string(), z.any()).optional(),
-  ultimoReporte: z.custom<IRegistro>().optional(),
-  ultimaAlerta: z.custom<IAlerta>().optional(),
+  config: z.record(z.string(), z.any()).optional().meta({ "x-bson": "mixed" }),
+  ultimoReporte: z.custom<IRegistro>().optional().meta({ "x-bson": "mixed" }),
+  ultimaAlerta: z.custom<IAlerta>().optional().meta({ "x-bson": "mixed" }),
   // Virtuals
-  cliente: ClienteSchema.optional(),
-  lote: LoteDispositivoSchema.optional(),
-  unidadNegocio: UnidadNegocioSchema.optional(),
-  centroOperativo: CentroOperativoSchema.optional(),
-  localidad: LocalidadSchema.optional(),
-  loraServer: LoraServerSchema.optional(),
-});
+  cliente: ClienteSchema.optional().meta({ "x-populate": { ref: "ClienteSchema", localField: "idCliente", foreignField: "_id", justOne: true } }),
+  lote: LoteDispositivoSchema.optional().meta({ "x-populate": { ref: "LoteDispositivoSchema", localField: "idLote", foreignField: "_id", justOne: true } }),
+  unidadNegocio: UnidadNegocioSchema.optional().meta({ "x-populate": { ref: "UnidadNegocioSchema", localField: "idUnidadNegocio", foreignField: "_id", justOne: true } }),
+  centroOperativo: CentroOperativoSchema.optional().meta({ "x-populate": { ref: "CentroOperativoSchema", localField: "idCentroOperativo", foreignField: "_id", justOne: true } }),
+  localidad: LocalidadSchema.optional().meta({ "x-populate": { ref: "LocalidadSchema", localField: "idLocalidad", foreignField: "_id", justOne: true } }),
+  loraServer: LoraServerSchema.optional().meta({ "x-populate": { ref: "LoraServerSchema", localField: "idLoraServer", foreignField: "_id", justOne: true } }),
+}).meta({ "x-collection": "dispositivos" });
 
 /**
  * Interface hand-written (mismo shape que el schema): al ser parte del SCC de

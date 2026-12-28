@@ -59,15 +59,15 @@ export const ComandoScadaSchema = z.object({
   _id: z.string().optional(),
   /** Mismo `comandoId` que viaja en `ComandoMandoScada` y vuelve en la aceptación y el resultado. */
   comandoId: z.string(),
-  idCliente: z.string(),
+  idCliente: z.string().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
   /** Tag de mando escrito en iFIX (`…_SW_ABRIR` o `…_SW_CERRAR`). */
   tag: z.string(),
   /** `IScada` del tag de mando, si está cargado en la plataforma. */
-  idScadaMando: z.string().optional(),
+  idScadaMando: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "ScadaSchema" }),
   /** `IScada` de la apertura de la válvula (`…_UC_PA`, %), con el que se confirma. */
-  idScadaApertura: z.string(),
+  idScadaApertura: z.string().meta({ "x-bson": "objectId", "x-ref": "ScadaSchema" }),
   accion: AccionMandoValvulaSchema,
-  usuario: UsuarioMandoScadaSchema,
+  usuario: UsuarioMandoScadaSchema.meta({ "x-bson": "mixed" }),
   /** Apertura (%) leída al emitir el comando. */
   aperturaPrevia: z.number(),
   /** `aperturaEsperadaMando(aperturaPrevia, accion)`. */
@@ -82,16 +82,16 @@ export const ComandoScadaSchema = z.object({
   /** Apertura (%) con la que se cerró la confirmación (`CONFIRMADO` o `DESVIO`). */
   aperturaFinal: z.number().optional(),
   /** ISO 8601. Emisión del comando (`emitidoTs`). */
-  fechaCreacion: z.string(),
+  fechaCreacion: z.string().meta({ "x-bson": "date" }),
   /** ISO 8601. Vencimiento enviado al adaptador (`venceTs`). */
-  venceTs: z.string(),
+  venceTs: z.string().meta({ "x-bson": "date" }),
   /** ISO 8601. Llegada de la aceptación. */
-  fechaAceptacion: z.string().optional(),
+  fechaAceptacion: z.string().optional().meta({ "x-bson": "date" }),
   /** ISO 8601. Llegada del resultado del adaptador. */
-  fechaResultado: z.string().optional(),
+  fechaResultado: z.string().optional().meta({ "x-bson": "date" }),
   /** ISO 8601. Paso a un estado cerrado (cualquiera fuera de `PENDIENTE` y `APLICADO`). */
-  fechaCierre: z.string().optional(),
-});
+  fechaCierre: z.string().optional().meta({ "x-bson": "date" }),
+}).meta({ "x-collection": "comandoscadas" });
 export type IComandoScada = z.infer<typeof ComandoScadaSchema>;
 
 export const CreateComandoScadaSchema = ComandoScadaSchema.omit({ _id: true });

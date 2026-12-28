@@ -19,17 +19,17 @@ export type TipoInputDispositivoExterno = z.infer<typeof TipoInputDispositivoExt
 // CLAUDE.md, "De solo tipos a schemas Zod".
 export const DispositivoExternoNucSchema = z.object({
   _id: z.string().optional(),
-  fechaCreacion: z.string().optional(),
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  idLocalidad: z.string().optional(),
+  fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+  idCliente: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+  idUnidadNegocio: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "UnidadNegocioSchema" }),
+  idCentroOperativo: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "CentroOperativoSchema" }),
+  idLocalidad: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "LocalidadSchema" }),
   identificador: z.string().optional(),
   marca: z.string().optional(),
   modelo: z.string().optional(),
   numeroSerie: z.string().optional(),
   deveui: z.string().optional(),
-  fechaAsignacionDispositivo: z.string().nullable().optional(),
+  fechaAsignacionDispositivo: z.string().nullable().optional().meta({ "x-bson": "date" }),
   usaInput1: z.boolean().optional(),
   nombreInput1: z.string().optional(),
   valorActivoInput1: z.string().optional(),
@@ -43,15 +43,15 @@ export const DispositivoExternoNucSchema = z.object({
   factorCorreccionInput2: z.number().optional(),
   valorInicialInput2: z.number().optional(),
   usaOutput1: z.boolean().optional(),
-  ultimoReporte: z.custom<IReporte>().optional(),
-  ultimaAlerta: z.custom<IAlerta>().optional(),
+  ultimoReporte: z.custom<IReporte>().optional().meta({ "x-bson": "mixed" }),
+  ultimaAlerta: z.custom<IAlerta>().optional().meta({ "x-bson": "mixed" }),
   // Virtuals
-  dispositivo: z.custom<IDispositivo>().optional(),
-  cliente: ClienteSchema.optional(),
-  unidadNegocio: UnidadNegocioSchema.optional(),
-  centroOperativo: CentroOperativoSchema.optional(),
-  localidad: LocalidadSchema.optional(),
-});
+  dispositivo: z.custom<IDispositivo>().optional().meta({ "x-populate": { ref: "DispositivoSchema", localField: "deveui", foreignField: "deveui", justOne: true } }),
+  cliente: ClienteSchema.optional().meta({ "x-computed": true }),
+  unidadNegocio: UnidadNegocioSchema.optional().meta({ "x-populate": { ref: "UnidadNegocioSchema", localField: "idUnidadNegocio", foreignField: "_id", justOne: true } }),
+  centroOperativo: CentroOperativoSchema.optional().meta({ "x-populate": { ref: "CentroOperativoSchema", localField: "idCentroOperativo", foreignField: "_id", justOne: true } }),
+  localidad: LocalidadSchema.optional().meta({ "x-populate": { ref: "LocalidadSchema", localField: "idLocalidad", foreignField: "_id", justOne: true } }),
+}).meta({ "x-collection": "dispositivoexternonucs" });
 
 /**
  * Interface hand-written (mismo shape que el schema): parte del SCC de

@@ -15,30 +15,65 @@ export const TipoMensajeTwilioSchema = z.enum([
 ]);
 export type TipoMensajeTwilio = z.infer<typeof TipoMensajeTwilioSchema>;
 
-export const LogTwilioSchema = z.object({
-  _id: z.string().optional(),
-  fechaCreacion: z.string().optional(),
-  // Tentant
-  tenant: TenantInfoGasSchema.optional(),
-  // Datos del dispositivo
-  device: DeviceInfoSchema.optional(),
-  // Ids de otras entidades que tienen asignado el dispositivo
-  idsAsignados: z.array(z.string()).optional(),
-  // Datos especificos
-  tipo: TipoMensajeTwilioSchema.optional(),
-  mensaje: z.string().optional(),
-  telefono: z.string().optional(),
-  respuesta: z.record(z.string(), z.any()).optional(),
+export const LogTwilioSchema = z
+  .object({
+    _id: z.string().optional(),
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+    // Tentant
+    tenant: TenantInfoGasSchema.optional().meta({ "x-bson": "mixed" }),
+    // Datos del dispositivo
+    device: DeviceInfoSchema.optional().meta({ "x-bson": "mixed" }),
+    // Ids de otras entidades que tienen asignado el dispositivo
+    idsAsignados: z.array(z.string()).optional(),
+    // Datos especificos
+    tipo: TipoMensajeTwilioSchema.optional(),
+    mensaje: z.string().optional(),
+    telefono: z.string().optional(),
+    respuesta: z
+      .record(z.string(), z.any())
+      .optional()
+      .meta({ "x-bson": "mixed" }),
 
-  email: z.string().optional(),
+    email: z.string().optional(),
 
-  // Virtuals
-  puntoMedicion: PuntoMedicionSchema.optional(),
-  correctora: CorrectoraSchema.optional(),
-  unidadPresion: UnidadPresionSchema.optional(),
-  medidorResidencial: MedidorResidencialSchema.optional(),
-  medidorResidencialAgua: MedidorResidencialAguaSchema.optional(),
-});
+    // Virtuals
+    puntoMedicion: PuntoMedicionSchema.optional().meta({
+      "x-populate": {
+        ref: "PuntoMedicionSchema",
+        localField: "idsAsignados",
+        foreignField: "_id",
+        justOne: false,
+      },
+    }),
+    correctora: CorrectoraSchema.optional().meta({
+      "x-populate": {
+        ref: "CorrectoraSchema",
+        localField: "idsAsignados",
+        foreignField: "_id",
+        justOne: false,
+      },
+    }),
+    unidadPresion: UnidadPresionSchema.optional().meta({
+      "x-populate": {
+        ref: "UnidadPresionSchema",
+        localField: "idsAsignados",
+        foreignField: "_id",
+        justOne: false,
+      },
+    }),
+    medidorResidencial: MedidorResidencialSchema.optional().meta({
+      "x-populate": {
+        ref: "MedidorResidencialSchema",
+        localField: "idsAsignados",
+        foreignField: "_id",
+        justOne: false,
+      },
+    }),
+    medidorResidencialAgua: MedidorResidencialAguaSchema.optional().meta({
+      "x-computed": true,
+    }),
+  })
+  .meta({ "x-collection": "logtwilios" });
 export type ILogTwilio = z.infer<typeof LogTwilioSchema>;
 
 ////// CREATE

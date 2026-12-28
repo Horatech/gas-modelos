@@ -30,49 +30,57 @@ export const EstadoConfigDownlinkNmeSchema = z.enum([
 export type EstadoConfigDownlinkNme = z.infer<typeof EstadoConfigDownlinkNmeSchema>;
 
 export const IntentoConfigDownlinkNmeSchema = z.object({
-  fecha: z.string().optional(), // ISO del intento
+  fecha: z.string().optional().meta({ "x-bson": "date" }), // ISO del intento
   resultado: z.enum(["ok", "error"]).optional(),
   error: z.string().optional(), // mensaje si resultado = 'error'
 });
 export type IIntentoConfigDownlinkNme = z.infer<typeof IntentoConfigDownlinkNmeSchema>;
 
-export const ConfigDownlinkNmeSchema = z.object({
-  _id: z.string().optional(),
-  //
-  deveui: z.string().optional(),
-  deviceName: z.string().optional(),
-  //
-  // Config solicitada (la que viaja en el downlink)
-  reporteMask: z.number().optional(),
-  /**
-   * tz con la que se armó el downlink. El SET_CONFIG de 4 B lleva tz + mask
-   * juntos: no hay forma de mandar solo el mask. Se reenvía la que el propio
-   * equipo reportó por fPort 100.
-   */
-  tz: z.number().optional(),
-  //
-  estado: EstadoConfigDownlinkNmeSchema.optional(),
-  intentos: z.number().optional(),
-  ultimoIntento: z.string().optional(),
-  historialIntentos: z.array(IntentoConfigDownlinkNmeSchema).optional(),
-  //
-  fechaSolicitud: z.string().optional(),
-  fechaEnviado: z.string().optional(),
-  fechaConfirmado: z.string().optional(),
-  //
-  idLoraServer: z.string().optional(),
-  //
-  idCliente: z.string().optional(),
-  idUnidadNegocio: z.string().optional(),
-  idCentroOperativo: z.string().optional(),
-  //
-  fechaCreacion: z.string().optional(),
-  fechaActualizacion: z.string().optional(),
-  // Populate
-  cliente: ClienteSchema.optional(),
-  dispositivo: DispositivoSchema.optional(),
-  loraServer: LoraServerSchema.optional(),
-});
+export const ConfigDownlinkNmeSchema = z
+  .object({
+    _id: z.string().optional(),
+    //
+    deveui: z.string().optional(),
+    deviceName: z.string().optional(),
+    //
+    // Config solicitada (la que viaja en el downlink)
+    reporteMask: z.number().optional(),
+    /**
+     * tz con la que se armó el downlink. El SET_CONFIG de 4 B lleva tz + mask
+     * juntos: no hay forma de mandar solo el mask. Se reenvía la que el propio
+     * equipo reportó por fPort 100.
+     */
+    tz: z.number().optional(),
+    //
+    estado: EstadoConfigDownlinkNmeSchema.optional(),
+    intentos: z.number().optional(),
+    ultimoIntento: z.string().optional().meta({ "x-bson": "date" }),
+    historialIntentos: z.array(IntentoConfigDownlinkNmeSchema).optional(),
+    //
+    fechaSolicitud: z.string().optional().meta({ "x-bson": "date" }),
+    fechaEnviado: z.string().optional().meta({ "x-bson": "date" }),
+    fechaConfirmado: z.string().optional().meta({ "x-bson": "date" }),
+    //
+    idLoraServer: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "LoraServerSchema" }),
+    //
+    idCliente: z.string().optional().meta({ "x-bson": "objectId", "x-ref": "ClienteSchema" }),
+    idUnidadNegocio: z.string().optional(),
+    idCentroOperativo: z.string().optional(),
+    //
+    fechaCreacion: z.string().optional().meta({ "x-bson": "date" }),
+    fechaActualizacion: z.string().optional().meta({ "x-bson": "date" }),
+    // Populate
+    cliente: ClienteSchema.optional().meta({
+      "x-populate": { ref: "ClienteSchema", localField: "idCliente", foreignField: "_id", justOne: true },
+    }),
+    dispositivo: DispositivoSchema.optional().meta({
+      "x-populate": { ref: "DispositivoSchema", localField: "deveui", foreignField: "deveui", justOne: true },
+    }),
+    loraServer: LoraServerSchema.optional().meta({
+      "x-populate": { ref: "LoraServerSchema", localField: "idLoraServer", foreignField: "_id", justOne: true },
+    }),
+  })
+  .meta({ "x-collection": "configdownlinknmes" });
 export type IConfigDownlinkNme = z.infer<typeof ConfigDownlinkNmeSchema>;
 
 ////// CREATE / UPDATE
