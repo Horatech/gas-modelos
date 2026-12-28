@@ -15328,6 +15328,12 @@
       "type": "string"
      }
     },
+    "fallasSinAlerta": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
     "idCliente": {
      "x-bson": "objectId",
      "type": "string"
@@ -32968,6 +32974,12 @@
      ]
     },
     "discrepanciasPlantilla": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "fallasSinAlerta": {
      "type": "array",
      "items": {
       "type": "string"

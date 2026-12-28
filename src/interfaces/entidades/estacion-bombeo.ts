@@ -75,6 +75,12 @@ export const EstacionBombeoSchema = z
     ultimoEstado: z.record(z.string(), ValorEstadoBombeoSchema).optional().meta({ "x-bson": "mixed" }),
     timestampUltimoReporte: z.string().nullable().optional().meta({ "x-bson": "date" }),
     discrepanciasPlantilla: z.array(z.string()).optional(),
+    /**
+     * Fallas presentes de las que no hay alerta guardada, porque la estación no está
+     * en ningún punto (GPE-665). Claves de gas-api-rtu: 'falla:<idBomba>',
+     * 'com:<idBomba>', 'com:pozo' y 'nivel'. Sostiene el estado tras un reinicio.
+     */
+    fallasSinAlerta: z.array(z.string()).optional(),
     // Tenancy
     idCliente: z.string().optional().meta({ "x-bson": "objectId" }),
     idUnidadNegocio: z.string().optional().meta({ "x-bson": "objectId" }),
@@ -89,6 +95,7 @@ const calculados = {
   ultimoEstado: true,
   timestampUltimoReporte: true,
   discrepanciasPlantilla: true,
+  fallasSinAlerta: true,
 } as const;
 
 export const CreateEstacionBombeoSchema = EstacionBombeoSchema.omit(calculados);
