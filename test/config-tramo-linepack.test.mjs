@@ -60,3 +60,22 @@ test("límites del tramo: completo, sin máximos, sin crítico, fuera de orden y
       assert.equal(parse(malo).success, false, JSON.stringify(malo));
   }
 });
+
+test("límites por extremo: cada campo es independiente y el PUT no toma los por defecto", () => {
+  const juego = { lo: 20, lolo: 15, unidad: "bar" };
+  const defecto = { lo: 22, lolo: 17, hi: null, hihi: null, origen: "proveedor", fecha: "2026-12-28T12:00:00Z" };
+  for (const campo of ["limitesInicial", "limitesFinal"]) {
+    const r = m.ValoresConfigTramoLinepackSchema.parse({ [campo]: juego });
+    assert.deepEqual(r, { [campo]: juego });
+    assert.ok(m.ValoresConfigTramoLinepackSchema.safeParse({ [campo]: null }).success);
+    assert.equal(m.ValoresConfigTramoLinepackSchema.safeParse({ [campo]: { lo: 20, unidad: "bar" } }).success, false);
+    assert.equal(m.ValoresConfigTramoLinepackSchema.safeParse({ [campo]: { ...juego, lolo: 21 } }).success, false);
+  }
+  for (const campo of ["limitesDefectoInicial", "limitesDefectoFinal"]) {
+    assert.deepEqual(m.ConfigTramoLinepackSchema.parse({ ...base, [campo]: defecto })[campo], defecto);
+    assert.equal(m.CreateConfigTramoLinepackSchema.parse({ ...base, [campo]: null })[campo], null);
+    assert.equal(m.ConfigTramoLinepackSchema.safeParse({ ...base, [campo]: { ...defecto, origen: "otro" } }).success, false);
+    assert.deepEqual(m.ValoresConfigTramoLinepackSchema.parse({ [campo]: defecto }), {});
+  }
+  assert.deepEqual(m.ExtremoTramoLinepackSchema.options, ["inicial", "final"]);
+});

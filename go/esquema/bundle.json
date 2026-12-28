@@ -4619,10 +4619,50 @@
       }
      ]
     },
+    "limitesInicial": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LimitesTramoLinepackSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "limitesFinal": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LimitesTramoLinepackSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "alertas": {
      "anyOf": [
       {
        "$ref": "#/$defs/AlertasTramoLinepackSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "limitesDefectoInicial": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DefectoUmbralLinepackSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "limitesDefectoFinal": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DefectoUmbralLinepackSchema"
       },
       {
        "type": "null"
@@ -6829,10 +6869,50 @@
       }
      ]
     },
+    "limitesInicial": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LimitesTramoLinepackSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "limitesFinal": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LimitesTramoLinepackSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "alertas": {
      "anyOf": [
       {
        "$ref": "#/$defs/AlertasTramoLinepackSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "limitesDefectoInicial": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DefectoUmbralLinepackSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "limitesDefectoFinal": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DefectoUmbralLinepackSchema"
       },
       {
        "type": "null"
@@ -16338,6 +16418,15 @@
     "nombre"
    ],
    "additionalProperties": false
+  },
+  "ExtremoTramoLinepackSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "$id": "#/$defs/ExtremoTramoLinepackSchema",
+   "type": "string",
+   "enum": [
+    "inicial",
+    "final"
+   ]
   },
   "FactorCargaEstadoSchema": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -32194,10 +32283,50 @@
       }
      ]
     },
+    "limitesInicial": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LimitesTramoLinepackSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "limitesFinal": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LimitesTramoLinepackSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "alertas": {
      "anyOf": [
       {
        "$ref": "#/$defs/AlertasTramoLinepackSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "limitesDefectoInicial": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DefectoUmbralLinepackSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "limitesDefectoFinal": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DefectoUmbralLinepackSchema"
       },
       {
        "type": "null"
@@ -37561,6 +37690,26 @@
      ]
     },
     "limites": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LimitesTramoLinepackSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "limitesInicial": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LimitesTramoLinepackSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "limitesFinal": {
      "anyOf": [
       {
        "$ref": "#/$defs/LimitesTramoLinepackSchema"

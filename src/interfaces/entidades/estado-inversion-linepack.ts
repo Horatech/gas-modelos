@@ -3,6 +3,11 @@
  * guarda para no repetir avisos al reiniciar. Un documento por cliente y
  * `codigo` de tramo; lo escribe sólo el detector.
  *
+ * Es además el **sentido sostenido** con el que los límites por extremo cambian
+ * de punta (GPE-693): `sin-invertir` es el configurado; las otras dos, el
+ * contrario. Por eso se calcula en todos los tramos, también con el aviso
+ * desactivado.
+ *
  * Sin documento, el tramo nunca se evaluó: si en la primera lectura con dato ya
  * está invertido queda `invertido-al-activar`, sin aviso.
  */
@@ -14,8 +19,9 @@ import { SentidoTramoLinepackSchema } from "./config-tramo-linepack";
  * La situación confirmada:
  * - `sin-invertir`: al pasar a `invertido` se avisa la inversión.
  * - `invertido`: ya se avisó; no se repite, y al volver se avisa la vuelta.
- * - `invertido-al-activar`: ya estaba invertido; no se avisa ni la inversión ni
- *   la vuelta. Al volver pasa a `sin-invertir` en silencio.
+ * - `invertido-al-activar`: invertido sin haber avisado (ya lo estaba en la
+ *   primera evaluación, o se invirtió con el aviso apagado); no se avisa ni la
+ *   inversión ni la vuelta. Al volver pasa a `sin-invertir` en silencio.
  *
  * Un tramo invertido vuelve cuando el real coincide con el configurado, no
  * cuando la diferencia entra en el margen.
