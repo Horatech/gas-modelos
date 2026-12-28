@@ -81,3 +81,22 @@ type OmitirUpdate =
   | "dispositivo";
 export interface IUpdateUnidadPresion
   extends Omit<Partial<IUnidadPresion>, OmitirUpdate> {}
+
+/**
+ * Unidades que ya usan un número de serie en una unidad de negocio. Sirve para
+ * avisar al crear o editar: no impide guardar.
+ */
+export const NumeroSerieRepetidoSchema = z.object({
+  /** Cuántas son, incluidas las que el usuario no puede ver. */
+  total: z.number(),
+  /** Las que el usuario puede ver. */
+  unidades: z.array(
+    z.object({
+      _id: z.string(),
+      numeroSerie: z.string(),
+      modelo: z.string().optional(),
+      deveui: z.string().nullable().optional(),
+    }),
+  ),
+});
+export type INumeroSerieRepetido = z.infer<typeof NumeroSerieRepetidoSchema>;

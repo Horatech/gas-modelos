@@ -1,4 +1,6 @@
 import { z } from "zod";
+import type { IListado } from "../auxiliares/listado";
+import type { IDispositivo } from "./dispositivo";
 import { TenantInfoGasSchema } from "../auxiliares/tenentInfo";
 import { MotivoAsignacionSchema } from "./asignacion";
 import { MedidorAnteriorInputSchema, MedidorAnteriorSchema } from "./medidor-anterior";
@@ -146,6 +148,56 @@ export const RecalcularAcumuladoMedidorSchema = z.object({
 export type IRecalcularAcumuladoMedidor = z.infer<
   typeof RecalcularAcumuladoMedidorSchema
 >;
+
+////// Dispositivos que un equipo no puede recibir
+
+/**
+ * Por qué un dispositivo de un tipo compatible no se puede asignar a un equipo
+ * (`GET /vinculacion/dispositivos-disponibles`). Puede haber más de uno a la vez.
+ */
+export const MotivoDispositivoNoDisponibleSchema = z.enum([
+  "Otra unidad de negocio",
+  "Otro centro operativo",
+  "Otra localidad",
+  /** Ya lo tiene otro equipo de la misma clase. */
+  "Asignado a otro equipo",
+  /** NUC sin I/O digital, para un Dispositivo Externo NUC. */
+  "Hardware incompatible",
+]);
+export type IMotivoDispositivoNoDisponible = z.infer<
+  typeof MotivoDispositivoNoDisponibleSchema
+>;
+
+/**
+ * Sólo se informan dispositivos que el usuario puede ver: uno fuera de su alcance
+ * no aparece ni acá ni entre los disponibles.
+ */
+export const DispositivoNoDisponibleSchema = z.object({
+  _id: z.string().optional(),
+  deveui: z.string(),
+  deviceName: z.string().optional(),
+  motivos: z.array(MotivoDispositivoNoDisponibleSchema).min(1),
+  /** Tenancy del dispositivo, para mostrar dónde figura. */
+  idUnidadNegocio: z.string().optional(),
+  idCentroOperativo: z.string().optional(),
+  idLocalidad: z.string().optional(),
+  /**
+   * El equipo que lo tiene, con "Asignado a otro equipo". Ausente si el usuario
+   * no puede ver ese equipo.
+   */
+  equipo: z.object({ idEntidad: z.string(), nombre: z.string() }).optional(),
+});
+export type IDispositivoNoDisponible = z.infer<
+  typeof DispositivoNoDisponibleSchema
+>;
+
+/**
+ * Respuesta de `GET /vinculacion/dispositivos-disponibles`. `datos` y
+ * `totalCount` siguen siendo sólo los que se pueden asignar.
+ */
+export interface IDispositivosDisponibles extends IListado<IDispositivo> {
+  noDisponibles?: IDispositivoNoDisponible[];
+}
 
 ////// Entidad intermedia -> Punto de medición
 
