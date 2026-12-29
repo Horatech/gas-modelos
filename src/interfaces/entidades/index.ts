@@ -35,6 +35,7 @@ export * from "./envio-sms";
 export * from "./envio-push";
 export * from "./aviso-enviado";
 export * from "./estado";
+export * from "./cambio-estado-punto";
 export * from "./estado-tailnet";
 export * from "./estado-onpremise";
 export * from "./rechazo-limite-scada";

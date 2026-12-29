@@ -2572,6 +2572,75 @@
    ],
    "additionalProperties": false
   },
+  "CambioEstadoPuntoSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "$id": "#/$defs/CambioEstadoPuntoSchema",
+   "type": "object",
+   "properties": {
+    "_id": {
+     "type": "string"
+    },
+    "idPuntoMedicion": {
+     "type": "string",
+     "x-bson": "objectId",
+     "x-ref": "PuntoMedicionSchema"
+    },
+    "idCliente": {
+     "x-bson": "objectId",
+     "x-ref": "ClienteSchema",
+     "type": "string"
+    },
+    "idUnidadNegocio": {
+     "x-bson": "objectId",
+     "x-ref": "UnidadNegocioSchema",
+     "type": "string"
+    },
+    "idCentroOperativo": {
+     "x-bson": "objectId",
+     "x-ref": "CentroOperativoSchema",
+     "type": "string"
+    },
+    "division": {
+     "$ref": "#/$defs/DivisionSchema"
+    },
+    "estadoAnterior": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/EstadoCorrectoraSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "estadoNuevo": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/EstadoCorrectoraSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "fecha": {
+     "type": "string",
+     "x-bson": "date"
+    },
+    "origen": {
+     "$ref": "#/$defs/OrigenCambioEstadoSchema"
+    }
+   },
+   "required": [
+    "idPuntoMedicion",
+    "estadoAnterior",
+    "estadoNuevo",
+    "fecha",
+    "origen"
+   ],
+   "additionalProperties": false,
+   "x-collection": "cambioestadopuntos"
+  },
   "CanalAsistenteSchema": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "$id": "#/$defs/CanalAsistenteSchema",
@@ -6201,6 +6270,71 @@
    "required": [
     "canal",
     "resultado"
+   ],
+   "additionalProperties": false
+  },
+  "CreateCambioEstadoPuntoSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "$id": "#/$defs/CreateCambioEstadoPuntoSchema",
+   "type": "object",
+   "properties": {
+    "idPuntoMedicion": {
+     "type": "string",
+     "x-bson": "objectId",
+     "x-ref": "PuntoMedicionSchema"
+    },
+    "idCliente": {
+     "x-bson": "objectId",
+     "x-ref": "ClienteSchema",
+     "type": "string"
+    },
+    "idUnidadNegocio": {
+     "x-bson": "objectId",
+     "x-ref": "UnidadNegocioSchema",
+     "type": "string"
+    },
+    "idCentroOperativo": {
+     "x-bson": "objectId",
+     "x-ref": "CentroOperativoSchema",
+     "type": "string"
+    },
+    "division": {
+     "$ref": "#/$defs/DivisionSchema"
+    },
+    "estadoAnterior": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/EstadoCorrectoraSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "estadoNuevo": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/EstadoCorrectoraSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "fecha": {
+     "type": "string",
+     "x-bson": "date"
+    },
+    "origen": {
+     "$ref": "#/$defs/OrigenCambioEstadoSchema"
+    }
+   },
+   "required": [
+    "idPuntoMedicion",
+    "estadoAnterior",
+    "estadoNuevo",
+    "fecha",
+    "origen"
    ],
    "additionalProperties": false
   },
@@ -22192,6 +22326,18 @@
     "SISTEMA",
     "MOVIL",
     "IMPORT"
+   ]
+  },
+  "OrigenCambioEstadoSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "$id": "#/$defs/OrigenCambioEstadoSchema",
+   "type": "string",
+   "enum": [
+    "ingesta",
+    "cron",
+    "usuario",
+    "otro",
+    "desconocido"
    ]
   },
   "OrigenClasificacionSchema": {
