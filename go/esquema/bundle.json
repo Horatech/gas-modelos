@@ -11597,7 +11597,14 @@
     },
     "fechaUltimoCambio": {
      "x-bson": "date",
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
     },
     "fueraDeServicioDesde": {
      "x-bson": "date",
@@ -27991,7 +27998,14 @@
     },
     "fechaUltimoCambio": {
      "x-bson": "date",
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
     },
     "fueraDeServicioDesde": {
      "x-bson": "date",
@@ -36287,7 +36301,14 @@
     },
     "fechaUltimoCambio": {
      "x-bson": "date",
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
     },
     "fueraDeServicioDesde": {
      "x-bson": "date",

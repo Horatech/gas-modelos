@@ -51,7 +51,7 @@ export const ScadaSchema = z.object({
   /**
    * Fecha (ISO 8601) del último cambio real de valor: el `valores.timestamp` de la muestra que lo trajo. Es otro
    * dato que `ultimoRegistro.valores.timestamp`, que se renueva con cada muestra con valor, haya cambiado o no.
-   * La escribe la ingesta. Ausente = no se sabe cuándo cambió; no se completa con otra fecha.
+   * La escribe la ingesta. Ausente o `null` = no se sabe cuándo cambió; no se completa con otra fecha.
    *
    * Avanza sólo si la muestra es Good y su valor es distinto del último valor Good guardado. No avanza con:
    * - reinicio del adaptador o reconexión que traen el mismo valor;
@@ -60,9 +60,13 @@ export const ScadaSchema = z.object({
    * - la primera muestra de una variable (p. ej. recién dada de alta): no hay contra qué comparar;
    * - la variable `_INT_EST`: la genera el SCADA al perder el equipo, así que no cuenta.
    *
+   * Paso por 0: el 0 es una muestra Good, así que la fecha avanza cuando llega. Si el valor vuelve enseguida al
+   * anterior, o vuelve a él en un lote `RESUSCRIPCION`, se restaura la fecha que tenía antes del 0 (`null` si no
+   * había). Por eso la fecha puede retroceder.
+   *
    * Un valor constante no la mueve aunque el equipo siga reportando.
    */
-  fechaUltimoCambio: z.string().optional().meta({ "x-bson": "date" }),
+  fechaUltimoCambio: z.string().nullable().optional().meta({ "x-bson": "date" }),
   /**
    * Fecha (ISO 8601) desde la que la variable está fuera de servicio según el SCADA. La escribe la ingesta cuando
    * llega una muestra del valor con calidad OPC `BadOutOfService`, y la pone en `null` con la siguiente muestra del
@@ -119,7 +123,7 @@ export interface IScada {
   ultimoRegistro?: IReporte;
   ultimaAlerta?: IAlerta;
   /** Ver `ScadaSchema.fechaUltimoCambio`. */
-  fechaUltimoCambio?: string;
+  fechaUltimoCambio?: string | null;
   /** Ver `ScadaSchema.fueraDeServicioDesde`. */
   fueraDeServicioDesde?: string | null;
   habilitado?: boolean;
