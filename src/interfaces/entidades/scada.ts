@@ -48,6 +48,38 @@ export const ScadaSchema = z.object({
   booleanoValorAlarma: z.boolean().optional(),
   ultimoRegistro: z.custom<IReporte>().optional().meta({ "x-bson": "mixed" }),
   ultimaAlerta: z.custom<IAlerta>().optional().meta({ "x-bson": "mixed" }),
+  /**
+   * Fecha (ISO 8601) del último cambio real de valor: el `valores.timestamp` de la muestra que lo trajo. Es otro
+   * dato que `ultimoRegistro.valores.timestamp`, que se renueva con cada muestra con valor, haya cambiado o no.
+   * La escribe la ingesta. Ausente o `null` = no se sabe cuándo cambió; no se completa con otra fecha.
+   *
+   * Avanza sólo si la muestra es Good y su valor es distinto del último valor Good guardado. No avanza con:
+   * - reinicio del adaptador o reconexión que traen el mismo valor;
+   * - muestras que no son Good: no cuentan, y al volver se compara contra el último valor Good;
+   * - lotes `RESUSCRIPCION`, aunque el valor sea distinto: no se sabe cuándo cambió;
+   * - la primera muestra de una variable (p. ej. recién dada de alta): no hay contra qué comparar;
+   * - la variable `_INT_EST`: la genera el SCADA al perder el equipo, así que no cuenta.
+   *
+   * Paso por 0, `false` o −1,01: es una muestra Good, así que la fecha avanza cuando llega. Si el valor vuelve
+   * enseguida al anterior, o vuelve a él en un lote `RESUSCRIPCION`, se restaura la fecha que tenía antes de ese
+   * paso (`null` si no había). Por eso la fecha puede retroceder.
+   *
+   * Un valor constante no la mueve aunque el equipo siga reportando.
+   */
+  fechaUltimoCambio: z.string().nullable().optional().meta({ "x-bson": "date" }),
+  /**
+   * Fecha (ISO 8601) desde la que la variable está fuera de servicio según el SCADA. La escribe la ingesta cuando
+   * llega una muestra del valor con calidad OPC `BadOutOfService`, y la pone en `null` con la siguiente muestra del
+   * valor que traiga otra calidad. Ausente o `null` = sin aviso de fuera de servicio.
+   *
+   * Es la hora del primer aviso recibido de la racha (`tsServidor`, o `timestamp` si falta), no necesariamente
+   * cuándo salió de servicio. No modifica `ultimoRegistro`, que conserva el último valor recibido.
+   *
+   * - Las muestras de límites (`limiteHH`, `limiteH`, `limiteL`, `limiteLL`) no cuentan, aunque traigan calidad.
+   * - Las demás calidades Bad o Uncertain no la prenden, y sí la limpian: manda el último aviso.
+   * - La re-suscripción cuenta: sus valores iniciales traen la calidad actual.
+   */
+  fueraDeServicioDesde: z.string().nullable().optional().meta({ "x-bson": "date" }),
   habilitado: z.boolean().optional(),
   /**
    * La variable se evalúa contra límites (HH/H/L/LL). Ausente = `true` (las variables anteriores a este campo se
@@ -90,6 +122,10 @@ export interface IScada {
   booleanoValorAlarma?: boolean;
   ultimoRegistro?: IReporte;
   ultimaAlerta?: IAlerta;
+  /** Ver `ScadaSchema.fechaUltimoCambio`. */
+  fechaUltimoCambio?: string | null;
+  /** Ver `ScadaSchema.fueraDeServicioDesde`. */
+  fueraDeServicioDesde?: string | null;
   habilitado?: boolean;
   /** Ver `ScadaSchema.conLimites`. Ausente = `true`. */
   conLimites?: boolean;

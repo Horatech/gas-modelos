@@ -11595,6 +11595,28 @@
     "ultimaAlerta": {
      "x-bson": "mixed"
     },
+    "fechaUltimoCambio": {
+     "x-bson": "date",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "fueraDeServicioDesde": {
+     "x-bson": "date",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "habilitado": {
      "type": "boolean"
     },
@@ -27974,6 +27996,28 @@
     "ultimaAlerta": {
      "x-bson": "mixed"
     },
+    "fechaUltimoCambio": {
+     "x-bson": "date",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "fueraDeServicioDesde": {
+     "x-bson": "date",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "habilitado": {
      "type": "boolean"
     },
@@ -36254,6 +36298,28 @@
     },
     "ultimaAlerta": {
      "x-bson": "mixed"
+    },
+    "fechaUltimoCambio": {
+     "x-bson": "date",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "fueraDeServicioDesde": {
+     "x-bson": "date",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
     },
     "habilitado": {
      "type": "boolean"
