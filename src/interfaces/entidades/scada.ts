@@ -60,9 +60,9 @@ export const ScadaSchema = z.object({
    * - la primera muestra de una variable (p. ej. recién dada de alta): no hay contra qué comparar;
    * - la variable `_INT_EST`: la genera el SCADA al perder el equipo, así que no cuenta.
    *
-   * Paso por 0: el 0 es una muestra Good, así que la fecha avanza cuando llega. Si el valor vuelve enseguida al
-   * anterior, o vuelve a él en un lote `RESUSCRIPCION`, se restaura la fecha que tenía antes del 0 (`null` si no
-   * había). Por eso la fecha puede retroceder.
+   * Paso por 0, `false` o −1,01: es una muestra Good, así que la fecha avanza cuando llega. Si el valor vuelve
+   * enseguida al anterior, o vuelve a él en un lote `RESUSCRIPCION`, se restaura la fecha que tenía antes de ese
+   * paso (`null` si no había). Por eso la fecha puede retroceder.
    *
    * Un valor constante no la mueve aunque el equipo siga reportando.
    */
