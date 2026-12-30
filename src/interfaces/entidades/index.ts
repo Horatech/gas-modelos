@@ -14,6 +14,7 @@ export * from "./cuenca";
 export * from "./estacion-bombeo";
 export * from "./canal-descriptor";
 export * from "./clasificacion-punto";
+export * from "./config-tabla-punto";
 export * from "./commodity";
 export * from "./perfil-lectura";
 export * from "./zona-balance";

@@ -22,6 +22,7 @@ import type { IDispositivoExternoNuc } from "./dispositivo-externo-nuc";
 import { ClasificacionPuntoSchema } from "./clasificacion-punto";
 import { ZonaBalanceSchema } from "./zona-balance";
 import { OrigenSistemaPuntoSchema } from "./sistema";
+import { ConfigTablaPuntoSchema } from "./config-tabla-punto";
 
 export const LimitesNotificacionSchema = z.object({
   sms: z.number().optional(),
@@ -149,6 +150,8 @@ export const PuntoMedicionSchema = z.object({
   idsScada: z.array(z.string()).nullable().optional().meta({ "x-bson": "objectId", "x-ref": "ScadaSchema" }),
   fechaAsignacionScada: z.string().nullable().optional().meta({ "x-bson": "date" }),
   posicion: z.number().optional(),
+  // Variable de cada columna y del círculo en las tablas. Ausente = regla general.
+  configTabla: ConfigTablaPuntoSchema.nullable().optional().meta({ "x-bson": "mixed" }),
   // Calculado por el backend
   estado: EstadoCorrectoraSchema.optional(),
   timestampUltimoReporte: z.string().nullable().optional().meta({ "x-bson": "date" }),
@@ -273,6 +276,7 @@ export interface IPuntoMedicion {
   idsScada?: string[] | null;
   fechaAsignacionScada?: string | null;
   posicion?: number;
+  configTabla?: import("./config-tabla-punto").IConfigTablaPunto | null;
   estado?: import("./estado").IEstado;
   timestampUltimoReporte?: string | null;
   tiposAlertaActivos?: import("./alerta").ITipoAlerta[];

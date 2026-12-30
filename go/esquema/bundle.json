@@ -3320,6 +3320,52 @@
    ],
    "additionalProperties": false
   },
+  "ColumnaTablaSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "$id": "#/$defs/ColumnaTablaSchema",
+   "type": "string",
+   "enum": [
+    "pe",
+    "ps",
+    "ps2",
+    "pd",
+    "qi",
+    "vha",
+    "vhoy",
+    "vayer",
+    "pcal",
+    "temp",
+    "temp2",
+    "ptk",
+    "bat",
+    "volt",
+    "corr",
+    "pon",
+    "poff",
+    "alim",
+    "modo",
+    "falla",
+    "est",
+    "cr_n2",
+    "cr_co2",
+    "cr_ch4",
+    "cr_c2h6",
+    "cr_c3h8",
+    "cr_nc4",
+    "cr_ic4",
+    "cr_nc5",
+    "cr_ic5",
+    "cr_nc6",
+    "cr_c7",
+    "cr_c8",
+    "cr_c9",
+    "cr_h2s",
+    "cr_nn",
+    "cr_roc",
+    "cr_dens",
+    "cr_pcal"
+   ]
+  },
   "ColumnaVistaPersonalizadaCorrectorasSchema": {
    "$schema": "https://json-schema.org/draft/2020-12/schema",
    "$id": "#/$defs/ColumnaVistaPersonalizadaCorrectorasSchema",
@@ -4627,6 +4673,40 @@
     },
     "desfaseMaximo": {
      "type": "number"
+    }
+   },
+   "additionalProperties": false
+  },
+  "ConfigTablaPuntoSchema": {
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "$id": "#/$defs/ConfigTablaPuntoSchema",
+   "type": "object",
+   "properties": {
+    "tags": {
+     "type": "object",
+     "propertyNames": {
+      "$ref": "#/$defs/ColumnaTablaSchema"
+     },
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "estado": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
     }
    },
    "additionalProperties": false
@@ -10320,6 +10400,17 @@
     },
     "posicion": {
      "type": "number"
+    },
+    "configTabla": {
+     "x-bson": "mixed",
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ConfigTablaPuntoSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
     },
     "estado": {
      "$ref": "#/$defs/EstadoCorrectoraSchema"
@@ -23895,6 +23986,17 @@
     "posicion": {
      "type": "number"
     },
+    "configTabla": {
+     "x-bson": "mixed",
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ConfigTablaPuntoSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "estado": {
      "$ref": "#/$defs/EstadoCorrectoraSchema"
     },
@@ -35064,6 +35166,17 @@
     },
     "posicion": {
      "type": "number"
+    },
+    "configTabla": {
+     "x-bson": "mixed",
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ConfigTablaPuntoSchema"
+      },
+      {
+       "type": "null"
+      }
+     ]
     },
     "estado": {
      "$ref": "#/$defs/EstadoCorrectoraSchema"
