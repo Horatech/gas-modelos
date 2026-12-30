@@ -114,14 +114,20 @@ function porPadre<T extends Pick<INodoNavegacion, "_id" | "idPadre">>(
   return mapa;
 }
 
+/** Tiene algo propio que abrir. Un `grupo` no: sólo lista sus hijos. */
+function tienePagina(n: INodoNavegacion): boolean {
+  return !!n.destino && n.destino["tipo"] !== "grupo";
+}
+
 /**
  * Arma el árbol desde la raíz (`idPadre` nulo).
  *
  * - Un nodo cuyo padre no está en `nodos` no aparece: no sube a la raíz, porque
  *   la estructura no puede cambiar según quién mire.
  * - Los hijos de una `entrada` se ignoran.
- * - Con `podar` (el default), una carpeta sin ninguna entrada debajo no se
- *   devuelve. El editor pide `podar: false` para ver las carpetas vacías.
+ * - Con `podar` (el default), una carpeta sin nada debajo no se devuelve, salvo
+ *   que tenga página propia (una tabla de zona, un unifilar): esa se abre aunque
+ *   no tenga hijos. El editor pide `podar: false` para ver las carpetas vacías.
  * - Termina aunque los datos tengan un ciclo: un ciclo no es alcanzable desde
  *   la raíz, porque cada nodo tiene un solo padre.
  */
@@ -138,7 +144,13 @@ export function armarArbol(
         ...n,
         hijos: n.tipo === "carpeta" ? armar(String(n._id)) : [],
       }))
-      .filter((n) => !podar || n.tipo === "entrada" || n.hijos.length > 0);
+      .filter(
+        (n) =>
+          !podar ||
+          n.tipo === "entrada" ||
+          n.hijos.length > 0 ||
+          tienePagina(n),
+      );
   return armar(null);
 }
 
