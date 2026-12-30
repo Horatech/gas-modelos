@@ -48,6 +48,21 @@ export const ScadaSchema = z.object({
   booleanoValorAlarma: z.boolean().optional(),
   ultimoRegistro: z.custom<IReporte>().optional().meta({ "x-bson": "mixed" }),
   ultimaAlerta: z.custom<IAlerta>().optional().meta({ "x-bson": "mixed" }),
+  /**
+   * Fecha (ISO 8601) del último cambio real de valor: el `valores.timestamp` de la muestra que lo trajo. Es otro
+   * dato que `ultimoRegistro.valores.timestamp`, que se renueva con cada muestra con valor, haya cambiado o no.
+   * La escribe la ingesta. Ausente = no se sabe cuándo cambió; no se completa con otra fecha.
+   *
+   * Avanza sólo si la muestra es Good y su valor es distinto del último valor Good guardado. No avanza con:
+   * - reinicio del adaptador o reconexión que traen el mismo valor;
+   * - muestras que no son Good: no cuentan, y al volver se compara contra el último valor Good;
+   * - lotes `RESUSCRIPCION`, aunque el valor sea distinto: no se sabe cuándo cambió;
+   * - la primera muestra de una variable (p. ej. recién dada de alta): no hay contra qué comparar;
+   * - la variable `_INT_EST`: la genera el SCADA al perder el equipo, así que no cuenta.
+   *
+   * Un valor constante no la mueve aunque el equipo siga reportando.
+   */
+  fechaUltimoCambio: z.string().optional().meta({ "x-bson": "date" }),
   habilitado: z.boolean().optional(),
   /**
    * La variable se evalúa contra límites (HH/H/L/LL). Ausente = `true` (las variables anteriores a este campo se
@@ -90,6 +105,8 @@ export interface IScada {
   booleanoValorAlarma?: boolean;
   ultimoRegistro?: IReporte;
   ultimaAlerta?: IAlerta;
+  /** Ver `ScadaSchema.fechaUltimoCambio`. */
+  fechaUltimoCambio?: string;
   habilitado?: boolean;
   /** Ver `ScadaSchema.conLimites`. Ausente = `true`. */
   conLimites?: boolean;

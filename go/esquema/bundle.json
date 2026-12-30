@@ -11595,6 +11595,10 @@
     "ultimaAlerta": {
      "x-bson": "mixed"
     },
+    "fechaUltimoCambio": {
+     "x-bson": "date",
+     "type": "string"
+    },
     "habilitado": {
      "type": "boolean"
     },
@@ -27974,6 +27978,10 @@
     "ultimaAlerta": {
      "x-bson": "mixed"
     },
+    "fechaUltimoCambio": {
+     "x-bson": "date",
+     "type": "string"
+    },
     "habilitado": {
      "type": "boolean"
     },
@@ -36254,6 +36262,10 @@
     },
     "ultimaAlerta": {
      "x-bson": "mixed"
+    },
+    "fechaUltimoCambio": {
+     "x-bson": "date",
+     "type": "string"
     },
     "habilitado": {
      "type": "boolean"
