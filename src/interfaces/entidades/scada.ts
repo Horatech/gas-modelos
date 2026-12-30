@@ -63,6 +63,19 @@ export const ScadaSchema = z.object({
    * Un valor constante no la mueve aunque el equipo siga reportando.
    */
   fechaUltimoCambio: z.string().optional().meta({ "x-bson": "date" }),
+  /**
+   * Fecha (ISO 8601) desde la que la variable está fuera de servicio según el SCADA. La escribe la ingesta cuando
+   * llega una muestra del valor con calidad OPC `BadOutOfService`, y la pone en `null` con la siguiente muestra del
+   * valor que traiga otra calidad. Ausente o `null` = sin aviso de fuera de servicio.
+   *
+   * Es la hora del primer aviso recibido de la racha (`tsServidor`, o `timestamp` si falta), no necesariamente
+   * cuándo salió de servicio. No modifica `ultimoRegistro`, que conserva el último valor recibido.
+   *
+   * - Las muestras de límites (`limiteHH`, `limiteH`, `limiteL`, `limiteLL`) no cuentan, aunque traigan calidad.
+   * - Las demás calidades Bad o Uncertain no la prenden, y sí la limpian: manda el último aviso.
+   * - La re-suscripción cuenta: sus valores iniciales traen la calidad actual.
+   */
+  fueraDeServicioDesde: z.string().nullable().optional().meta({ "x-bson": "date" }),
   habilitado: z.boolean().optional(),
   /**
    * La variable se evalúa contra límites (HH/H/L/LL). Ausente = `true` (las variables anteriores a este campo se
@@ -107,6 +120,8 @@ export interface IScada {
   ultimaAlerta?: IAlerta;
   /** Ver `ScadaSchema.fechaUltimoCambio`. */
   fechaUltimoCambio?: string;
+  /** Ver `ScadaSchema.fueraDeServicioDesde`. */
+  fueraDeServicioDesde?: string | null;
   habilitado?: boolean;
   /** Ver `ScadaSchema.conLimites`. Ausente = `true`. */
   conLimites?: boolean;

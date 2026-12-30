@@ -11599,6 +11599,17 @@
      "x-bson": "date",
      "type": "string"
     },
+    "fueraDeServicioDesde": {
+     "x-bson": "date",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "habilitado": {
      "type": "boolean"
     },
@@ -27982,6 +27993,17 @@
      "x-bson": "date",
      "type": "string"
     },
+    "fueraDeServicioDesde": {
+     "x-bson": "date",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "habilitado": {
      "type": "boolean"
     },
@@ -36266,6 +36288,17 @@
     "fechaUltimoCambio": {
      "x-bson": "date",
      "type": "string"
+    },
+    "fueraDeServicioDesde": {
+     "x-bson": "date",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
     },
     "habilitado": {
      "type": "boolean"
