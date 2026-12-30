@@ -45,6 +45,25 @@ test("poda las carpetas sin entradas, también las anidadas", () => {
   assert.deepEqual(nombres(arbol), [["con", ["e1"]]]);
 });
 
+test("no poda una carpeta sin hijos que tiene página propia", () => {
+  const arbol = armarArbol([
+    nodo("mediciones", null, "carpeta"),
+    {
+      ...nodo("tabla", "mediciones", "carpeta"),
+      destino: { tipo: "tabla", idsPuntoMedicion: ["p1"] },
+    },
+  ]);
+  assert.deepEqual(nombres(arbol), [["mediciones", ["tabla"]]]);
+});
+
+test("poda un grupo sin hijos y una carpeta con el destino vaciado", () => {
+  const arbol = armarArbol([
+    { ...nodo("grupo", null, "carpeta"), destino: { tipo: "grupo" } },
+    { ...nodo("sin-destino", null, "carpeta"), destino: null },
+  ]);
+  assert.deepEqual(arbol, []);
+});
+
 test("sin podar conserva las carpetas vacías (editor)", () => {
   const arbol = armarArbol([nodo("vacia", null, "carpeta")], { podar: false });
   assert.deepEqual(nombres(arbol), ["vacia"]);
